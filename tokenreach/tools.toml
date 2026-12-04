@@ -1,0 +1,74 @@
+# Known token-saving tools. A file passed with --data uses the same format.
+#
+# Per [[tool]]:
+#   name, url, kind              required text
+#   part                         required: which part of your logs the tool works on. One of:
+#                                shell_output, rtk_commands, ai_output, file_reads, tool_results,
+#                                fixed_and_other, input_side, none
+#   claimed                      what the project itself says
+#   touches, note, independent_note   optional text
+#   covers, covers_source        only for part = "rtk_commands": command prefixes and where they come from
+#   [[tool.measurement]]         third-party measurements: value, source (required), status (required:
+#                                "verified" = its own page was opened, "secondary" = reported by another site),
+#                                how, date
+# Only add numbers that come with a source URL.
+
+[[tool]]
+name = "RTK"
+url = "https://github.com/rtk-ai/rtk"
+kind = "shell-output compressors"
+part = "rtk_commands"
+claimed = "60-90% (README)"
+# Checked 2026-12-05. Matched on the first words of a Bash command; flags are not checked.
+covers_source = [
+  "https://github.com/rtk-ai/rtk",
+  "https://www.rtk-ai.app/docs/resources/what-rtk-covers/",
+]
+covers = [
+  "git status", "git log", "git diff", "git show", "git stash list", "git ls-tree", "git add", "git commit", "git push",
+  "gh pr view", "gh pr checks", "gh run list", "gh issue view",
+  "gt log", "gt status",
+  "cargo test", "cargo build", "cargo check", "cargo clippy",
+  "npm test", "jest", "vitest", "tsc", "eslint", "pnpm list", "pnpm outdated",
+  "next build", "ng build", "prisma migrate", "playwright test",
+  "pytest", "ruff check", "mypy", "pip install",
+  "go test", "go build", "golangci-lint run",
+  "rspec", "rubocop", "rake test",
+  "dotnet build", "dotnet restore",
+  "docker ps", "docker images", "docker logs", "docker compose ps", "docker compose logs", "docker compose build",
+  "kubectl get pods", "kubectl logs",
+  "make",
+  "ls", "tree", "find", "grep", "rg", "ast-grep", "diff", "wc", "cat", "head", "tail",
+  "aws", "psql", "curl", "helm list", "terraform plan", "nix search",
+]
+
+[[tool.measurement]]
+value = "0% on a bash-heavy task"
+how = "one task"
+source = "https://computingforgeeks.com/reduce-claude-code-token-usage-tools/"
+status = "verified"
+
+[[tool]]
+name = "Caveman"
+url = "https://github.com/JuliusBrussee/caveman"
+kind = "output shorteners"
+part = "ai_output"
+
+[[tool.measurement]]
+value = "38% fewer tokens on one task (ultra mode)"
+how = "one task"
+source = "https://computingforgeeks.com/reduce-claude-code-token-usage-tools/"
+status = "verified"
+
+[[tool]]
+name = "claude-token-efficient"
+url = "https://github.com/drona23/claude-token-efficient"
+kind = "rule packs"
+part = "ai_output"
+touches = "fixed instructions + AI output"
+
+[[tool.measurement]]
+value = "about 29% lower cost on one task ($0.2666 to $0.1886)"
+how = "one task"
+source = "https://computingforgeeks.com/reduce-claude-code-token-usage-tools/"
+status = "verified"

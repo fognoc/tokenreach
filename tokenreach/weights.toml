@@ -1,0 +1,107 @@
+# Price ratios used to turn token counts into relative cost. No dollar amounts are ever printed.
+# Source: the official Anthropic pricing page, checked on the date below.
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = "2026-12-05"
+
+# Multipliers relative to a model's base input price. They hold for every model unless the model entry overrides one.
+[multipliers]
+input = 1.0
+cache_write_5m = 1.25
+cache_write_1h = 2.0
+cache_read = 0.1
+output = 5.0
+
+# input_price: base input price in USD per million tokens, used only to weigh models against each other.
+# A model id matches the longest prefix below. Models not listed are left out of cost shares and reported as unpriced.
+[[model]]
+prefix = "claude-fable-5-2"
+input_price = 8.0
+cache_read = 0.025
+
+[[model]]
+prefix = "claude-mythos-5-2"
+input_price = 8.0
+cache_read = 0.025
+
+[[model]]
+prefix = "claude-fable-5-1"
+input_price = 10.0
+cache_read = 0.025
+
+[[model]]
+prefix = "claude-mythos-5-1"
+input_price = 10.0
+cache_read = 0.025
+
+[[model]]
+prefix = "claude-fable-5"
+input_price = 10.0
+
+[[model]]
+prefix = "claude-mythos-5"
+input_price = 10.0
+
+[[model]]
+prefix = "claude-opus-5-5"
+input_price = 4.0
+cache_read = 0.05
+
+[[model]]
+prefix = "claude-opus-5"
+input_price = 5.0
+
+[[model]]
+prefix = "claude-opus-4-8"
+input_price = 5.0
+
+[[model]]
+prefix = "claude-opus-4-7"
+input_price = 5.0
+
+[[model]]
+prefix = "claude-opus-4-6"
+input_price = 5.0
+
+[[model]]
+prefix = "claude-opus-4-5"
+input_price = 5.0
+
+[[model]]
+prefix = "claude-opus-4-1"
+input_price = 15.0
+
+[[model]]
+prefix = "claude-opus-4"
+input_price = 15.0
+
+[[model]]
+prefix = "claude-sonnet-5-5"
+input_price = 2.0
+cache_read = 0.05
+
+[[model]]
+prefix = "claude-sonnet-5"
+input_price = 2.0
+
+[[model]]
+prefix = "claude-sonnet-4-6"
+input_price = 3.0
+
+[[model]]
+prefix = "claude-sonnet-4-5"
+input_price = 3.0
+
+[[model]]
+prefix = "claude-sonnet-4"
+input_price = 3.0
+
+# Haiku 5.5 charges more when a request's prompt (input + cache writes + cache reads) is over 100,000 tokens.
+[[model]]
+prefix = "claude-haiku-5-5"
+input_price = 0.1
+long_prompt_over = 100000
+long_input_price = 0.5
+
+[[model]]
+prefix = "claude-haiku-4-5"
+input_price = 1.0

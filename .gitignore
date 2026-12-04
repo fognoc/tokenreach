@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+.venv/
+uv.lock
+dist/
+.playwright-mcp/
+# Not part of the distribution
+pack/
+research/
+CLAUDE.md
+CLAUDE.local.md

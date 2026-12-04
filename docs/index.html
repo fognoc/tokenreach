@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tokenreach: the part of your Claude Code usage each kind of token-saving tool reaches</title>
+<meta name="description" content="A small free CLI (MIT). It reads your local Claude Code logs and estimates the part of your usage that each kind of token-saving tool works on directly. No network access.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfaf7;
+    --fg: #1d1c1a;
+    --accent: #8a3a10;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171614;
+      --fg: #e7e4dd;
+      --accent: #e3a66c;
+    }
+  }
+  html { background: var(--bg); color: var(--fg); }
+  body {
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    max-width: 68ch;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  h1 { font-size: 1.6rem; line-height: 1.3; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.2rem; line-height: 1.4; margin: 2.5rem 0 0.5rem; }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, "Liberation Mono", monospace; }
+  code { font-size: 0.92em; overflow-wrap: anywhere; }
+  pre {
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--fg);
+    border-bottom: 1px solid var(--fg);
+    margin: 1rem 0;
+  }
+  pre code { font-size: inherit; overflow-wrap: normal; white-space: pre; }
+  ul { padding-left: 1.25rem; }
+  li { margin: 0.25rem 0; }
+  em, i { font-style: normal; }
+  .buy { font-weight: 600; }
+  footer { margin-top: 3rem; }
+</style>
+</head>
+<body>
+
+<h1>tokenreach</h1>
+
+<p>A small, free command line tool. It reads your local Claude Code logs and estimates the part of your usage that each kind of token-saving tool reaches. Run it before you install such a tool, to see how much of your usage the tool works on.</p>
+
+<p>Reach means the part of your usage that a kind of tool works on directly; it is not the amount the tool saves.</p>
+
+<pre><code>uvx --from git+https://github.com/fognoc/tokenreach tokenreach report</code></pre>
+
+<p>It needs Python 3.11 or later and has no dependencies. It reads <code>~/.claude/projects</code> by default, and only files from the last 30 days. Use <code>--days N</code> or <code>--path DIR_OR_FILE</code> to change this. Add <code>--full</code> for every breakdown, or <code>--json</code> for all numbers as JSON.</p>
+
+<h2>Example output</h2>
+
+<p>This is not real usage. The repository includes a small made-up session, <code>examples/sample.jsonl</code>. Below is the output of <code>tokenreach report --path examples/sample.jsonl</code>, unchanged.</p>
+
+<pre><code>tokenreach: the part of your Claude Code usage each kind of token-saving tool reaches
+
+Read: 1 log file; records 2026-11-20 to 2026-11-20; 41 API calls.
+Skipped: 0 unreadable lines, 0 unreadable files.
+
+Where the cost goes (token counts weighted by official price ratios; no dollar amounts)
+  Claude Code keeps the conversation so far in a cache; writing it there and reading it back are both billed.
+  Model output                       about 16%
+  Writing context into the cache     about 33%
+  Reading cached context again       about 51%
+  New input not from the cache       about 0.0%
+
+What each kind of tool reaches (estimates)
+  A tool result stays in the conversation and is sent again on every later call. Shares count those repeats.
+  Share of cost: the column to compare tools by.
+  Share of prompt: share of everything sent to the model on each call (new input plus cache).
+  Kind of tool                 Part it reaches                          Share of cost   Share of prompt
+  output shorteners            model output                             about 16%       -
+  shell-output compressors     shell output                             about 11%       about 13%
+  file-read reducers           Read tool results                        about 12%       about 14%
+  tool-result reducers         all tool results                         about 24%       about 29%
+  fixed-prompt reducers        system prompt, tool definitions, other   about 58%       about 69%
+                               (remainder, not measured directly)
+
+Notes
+  - Shares estimate the part each kind of tool reaches directly, not savings; side effects move results.
+  - Too few suitable records to measure characters per token; a default rate was used for ASCII text.
+  - Few records or a poor fit between characters and tokens: treat the prompt shares as rough.
+
+Known tools (claims and third-party measurements) and all details: add --full</code></pre>
+
+<p>Your own logs will give different numbers.</p>
+
+<h2>Why this exists</h2>
+
+<p>Each token-saving tool works on one part of what you send and receive. A tool that compresses shell output works on shell output. A tool that shortens answers works on model output.</p>
+
+<p>The percentage a tool reports can be a reduction of that part, not of your whole usage. Reach tells you how large that part is in your own work. It is not the amount the tool saves, and side effects can move a tool's real result up or down.</p>
+
+<p>tokenreach estimates the size of each part from your own logs. It does not say whether a tool is good. It shows how large the part is that the tool reaches.</p>
+
+<p>With <code>--full</code>, the report also lists a few known tools with what each project says about itself and what third parties measured, each with a source URL. These measurements come from other workloads, so they are shown next to your share and are not multiplied with it.</p>
+
+<h2>What it promises</h2>
+
+<ul>
+  <li>No network access. Nothing is sent anywhere, and no agent is run.</li>
+  <li>The output contains only counts, percentages, normalized model ids, command family names and the URLs in the tools data. It does not show message text, command arguments or file paths.</li>
+  <li>Errors print only the error type, without paths or a traceback, unless you pass <code>--debug</code>.</li>
+  <li>No dependencies. It uses only the Python standard library.</li>
+  <li>MIT license.</li>
+</ul>
+
+<p>You do not have to trust this page. The package is a few short Python files in <code>tokenreach/</code>. To check for network code, search the import lines:</p>
+
+<pre><code>grep -n "^import\|^from" tokenreach/*.py</code></pre>
+
+<h2>Limits</h2>
+
+<ul>
+  <li>The numbers are estimates of the part each kind of tool reaches, not of what it saves.</li>
+  <li>The actual result depends on how much of that part a tool changes, and on side effects such as added instructions or more or fewer calls. These can move the result up or down.</li>
+  <li>Everything about the prompt is estimated. Characters are converted to tokens. The rate is measured from your logs when possible. Otherwise a default is used (2.0 ASCII characters per token, 1.1 tokens per non-ASCII character), and the report says so.</li>
+  <li>Some context trimming is not recorded in the logs, so re-reads can be counted too high.</li>
+  <li>The system prompt, tool definitions, attachments and images are not in the logs as text. Their share ("fixed-prompt reducers") is a remainder, not measured directly, so any error in the other estimates ends up there.</li>
+  <li>RTK coverage is matched on the first words of a Bash command. Flags are not checked, so that share is slightly high.</li>
+  <li>Cost uses official price ratios, not dollar amounts. Models without a price entry are left out of relative cost and counted separately.</li>
+  <li>The log format is not documented. Lines with unexpected field types are skipped and counted.</li>
+</ul>
+
+<h2>Data pack (paid, optional)</h2>
+
+<p>The free tool includes a short list of known tools. The data pack is a longer list: 20 tools, each with what its author claims and what third parties measured, with a source URL for every number. It is one file in the same format the tool already reads.</p>
+
+<pre><code>tokenreach report --full --data tools-full.toml</code></pre>
+
+<p>Tools in the file are added to the report, next to your own shares. The tool does not go online, so the data comes to you as a file.</p>
+
+<p>Please read this before you buy:</p>
+
+<ul>
+  <li>You do not need it. The free tool gives all of the main numbers about your own logs.</li>
+  <li>Everything in it comes from public sources. Anyone can collect it. What you pay for is the time it took to collect and check.</li>
+  <li>Price: 2 US dollars, one time.</li>
+</ul>
+
+<p class="buy">
+  <a id="buy" href="#" data-pay-url="" hidden>Buy the data pack (2 USD)</a>
+  <span id="not-on-sale">Not on sale yet.</span>
+</p>
+
+<h2>Source and license</h2>
+
+<p>Source: <a href="https://github.com/fognoc/tokenreach">https://github.com/fognoc/tokenreach</a></p>
+
+<p>License: MIT. See the <code>LICENSE</code> file in the repository.</p>
+
+<footer>
+<p>This page loads nothing from other sites and has no tracking.</p>
+</footer>
+
+<script>
+  (function () {
+    var a = document.getElementById("buy");
+    var url = a.getAttribute("data-pay-url");
+    if (url) {
+      a.href = url;
+      a.hidden = false;
+      document.getElementById("not-on-sale").hidden = true;
+    }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+# made-from: claude-template-python
+[project]
+name = "tokenreach"
+version = "0.5.0"
+description = "From your own Claude Code logs, see how big the part each token-saving tool works on really is."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+tokenreach = "tokenreach:main"
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "tokenreach"
+module-root = ""
+source-include = ["examples/sample.jsonl"]
+# Not part of the distribution.
+source-exclude = ["pack", "research", "CLAUDE.md"]
+wheel-exclude = ["pack", "research", "CLAUDE.md", "examples"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# E/W/F: basic errors, I: import order, B: common bugs, C90: overly complex functions,
+# PLR091x: functions with too many statements, branches, arguments or returns
+select = ["E", "W", "F", "I", "B", "C90", "PLR0911", "PLR0912", "PLR0913", "PLR0915"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-statements = 40
+max-branches = 12
+max-args = 5
+max-returns = 6
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
