@@ -173,4 +173,8 @@ status = "verified"
 | pyproject.toml | Package, lint (ruff) and test (pytest) settings |
 | LICENSE | MIT license |
 | docs/index.html | Project page (static, no external requests) |
+| docs/privacy.html | Privacy Policy (static, no external requests) |
+| docs/terms.html | Terms of Service for the paid data pack |
+| docs/llms.txt | Short plain-text summary for AI agents |
+| docs/CNAME | Custom domain for GitHub Pages |
 | .gitignore | Files kept out of the repository |

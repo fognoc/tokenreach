@@ -1,0 +1,29 @@
+# tokenreach
+
+> A small, free command line tool (MIT license). It reads your local Claude Code logs and estimates the part of your usage that each kind of token-saving tool reaches. Reach means the part of usage a kind of tool works on directly. It is not the amount the tool saves.
+
+Run it (needs Python 3.11 or later, no dependencies):
+
+    uvx --from git+https://github.com/fognoc/tokenreach tokenreach report
+
+Options: --days N, --path DIR_OR_FILE, --full (every breakdown), --json (all numbers as JSON).
+
+What it does not do:
+
+- It has no network access and no telemetry. Nothing is sent anywhere.
+- It does not show message text, command arguments or file paths.
+- It does not say whether a tool is good, and it does not estimate savings.
+
+Paid, optional data pack (sold through Creem, the seller of record):
+
+- tokenreach data pack: 2 USD, one time. One TOML file (tools-full.toml) with a longer list of known tools, their claims and third-party measurements, each with a source URL.
+- tokenreach data pack with updates: 5 USD, one time. The same file plus every update of it published in the 12 months after purchase.
+- The free tool is enough for most people. It gives all of the main numbers about your own logs.
+
+Links:
+
+- Repository: https://github.com/fognoc/tokenreach
+- Project page: https://tokenreach.fognoc.com/
+- Privacy Policy: https://tokenreach.fognoc.com/privacy.html
+- Terms of Service: https://tokenreach.fognoc.com/terms.html
+- Support: hello@fognoc.com

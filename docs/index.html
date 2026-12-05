@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>tokenreach: the part of your Claude Code usage each kind of token-saving tool reaches</title>
 <meta name="description" content="A small free CLI (MIT). It reads your local Claude Code logs and estimates the part of your usage that each kind of token-saving tool works on directly. No network access.">
+<link rel="canonical" href="https://tokenreach.fognoc.com/">
 <style>
   :root {
     color-scheme: light dark;
@@ -152,13 +154,37 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 <ul>
   <li>You do not need it. The free tool gives all of the main numbers about your own logs.</li>
   <li>Everything in it comes from public sources. Anyone can collect it. What you pay for is the time it took to collect and check.</li>
-  <li>Price: 2 US dollars, one time.</li>
+  <li>There are two versions. Both are one-time payments.</li>
+</ul>
+
+<p>Products:</p>
+
+<ul>
+  <li>tokenreach data pack: 2 US dollars. The file as it is on the day you buy.</li>
+  <li>tokenreach data pack with updates: 5 US dollars. The same file, plus every update of it published in the 12 months after you buy. No number of updates is promised.</li>
 </ul>
 
 <p class="buy">
   <a id="buy" href="#" data-pay-url="" hidden>Buy the data pack (2 USD)</a>
   <span id="not-on-sale">Not on sale yet.</span>
 </p>
+
+<p class="buy">
+  <a id="buy-updates" href="#" data-pay-url="" hidden>Buy the data pack with 12 months of updates (5 USD)</a>
+  <span id="not-on-sale-updates">Not on sale yet.</span>
+</p>
+
+<p>Payment is handled by Creem, the seller of record. Full refund on request within 14 days. See the <a href="terms.html">Terms of Service</a> and the <a href="privacy.html">Privacy Policy</a>.</p>
+
+<h2 id="after-buying">After buying</h2>
+
+<p>Creem sends you a receipt email with a download link. The file is also in your Creem customer portal, linked from that email. If you bought the version with updates, each new update appears there as a new file.</p>
+
+<p>Save the file, then run:</p>
+
+<pre><code>tokenreach report --full --data tools-full.toml</code></pre>
+
+<p>If the file does not arrive or something is wrong, email <a href="mailto:hello@fognoc.com">hello@fognoc.com</a>.</p>
 
 <h2>Source and license</h2>
 
@@ -168,17 +194,21 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 
 <footer>
 <p>This page loads nothing from other sites and has no tracking.</p>
+<p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> · Support: <a href="mailto:hello@fognoc.com">hello@fognoc.com</a></p>
+<p>Published by fognoc.</p>
 </footer>
 
 <script>
   (function () {
-    var a = document.getElementById("buy");
-    var url = a.getAttribute("data-pay-url");
-    if (url) {
-      a.href = url;
-      a.hidden = false;
-      document.getElementById("not-on-sale").hidden = true;
-    }
+    [["buy", "not-on-sale"], ["buy-updates", "not-on-sale-updates"]].forEach(function (ids) {
+      var a = document.getElementById(ids[0]);
+      var url = a.getAttribute("data-pay-url");
+      if (url) {
+        a.href = url;
+        a.hidden = false;
+        document.getElementById(ids[1]).hidden = true;
+      }
+    });
   })();
 </script>
 </body>
