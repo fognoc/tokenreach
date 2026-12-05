@@ -41,7 +41,7 @@ Or install it as a Claude Code plugin (Claude Code 2.1.275 or later):
 /plugin install tokenreach --marketplace fognoc/tokenreach
 ```
 
-Project page: https://fognoc.github.io/tokenreach/
+Project page: https://tokenreach.fognoc.com/
 
 ## How it differs from ccusage
 
