@@ -1,0 +1,9 @@
+{
+  "name": "tokenreach",
+  "description": "Claude Code token usage analyzer: reads your local logs and shows where your tokens go, split by the kind of token-saving tool that works on each part, so you can measure before you install one. No network access.",
+  "author": { "name": "fognoc", "url": "https://github.com/fognoc" },
+  "homepage": "https://tokenreach.fognoc.com/",
+  "repository": "https://github.com/fognoc/tokenreach",
+  "license": "MIT",
+  "keywords": ["claude-code", "tokens", "token-usage", "usage-analyzer", "cost"]
+}

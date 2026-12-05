@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>tokenreach: Claude Code のトークン消費を分析。トークン節約ツールを入れる前に、どこに使っているかを測る</title>
+<meta name="description" content="Claude Code のトークン消費を分析する無料のツール（MIT のコマンドラインツール）。手元のログを読み、トークンがどこに使われているかを、節約ツールの種類（caveman、RTK など）が直接はたらく部分ごとに分けて示します。RTK などを入れる前に、まず測れます。通信はしません。">
+<link rel="canonical" href="https://tokenreach.fognoc.com/ja/">
+<link rel="alternate" hreflang="en" href="https://tokenreach.fognoc.com/">
+<link rel="alternate" hreflang="ja" href="https://tokenreach.fognoc.com/ja/">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfaf7;
+    --fg: #1d1c1a;
+    --accent: #8a3a10;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171614;
+      --fg: #e7e4dd;
+      --accent: #e3a66c;
+    }
+  }
+  html { background: var(--bg); color: var(--fg); }
+  body {
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    max-width: 68ch;
+    font-family: "BIZ UDPGothic", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  h1 { font-size: 1.6rem; line-height: 1.3; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.2rem; line-height: 1.4; margin: 2.5rem 0 0.5rem; }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, "Liberation Mono", monospace; }
+  code { font-size: 0.92em; overflow-wrap: anywhere; }
+  pre {
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--fg);
+    border-bottom: 1px solid var(--fg);
+    margin: 1rem 0;
+  }
+  pre code { font-size: inherit; overflow-wrap: normal; white-space: pre; }
+  ul { padding-left: 1.25rem; }
+  li { margin: 0.25rem 0; }
+  em, i { font-style: normal; }
+  .buy { font-weight: 600; }
+  footer { margin-top: 3rem; }
+</style>
+</head>
+<body>
+
+<p><a href="../" hreflang="en" lang="en">English</a> · 日本語</p>
+
+<h1>tokenreach</h1>
+
+<p>Claude Code のトークン消費を分析する、小さな無料のコマンドラインツールです。手元にある Claude Code のログを読み、トークンがどこに使われているかを示します。分け方は、各部分に直接はたらく節約ツールの種類ごとです。種類は、caveman のような出力を短くするツール、RTK のようなシェル出力を圧縮するツール、ファイル読み込みを減らすツール、ツール結果を減らすツール、毎回送る固定のプロンプトを減らすツールの 5 つです。節約ツールを入れる前に、まず測るために使います。</p>
+
+<p>リーチ（reach）とは、ある種類のツールが直接はたらきかける部分のことです。そのツールが減らす量ではありません。</p>
+
+<pre><code>uvx --from git+https://github.com/fognoc/tokenreach tokenreach report</code></pre>
+
+<p>Python 3.11 以降が要ります。ほかに入れる部品はありません。既定では <code>~/.claude/projects</code> を読み、対象は直近 30 日のファイルです。変えるには <code>--days N</code> か <code>--path DIR_OR_FILE</code> を使います。<code>--full</code> を付けるとすべての内訳が出ます。<code>--json</code> はすべての数字を JSON で出します。</p>
+
+<h2>出力の例</h2>
+
+<p>これは実際の利用ではありません。リポジトリに、架空の小さなセッション <code>examples/sample.jsonl</code> が入っています。下は <code>tokenreach report --path examples/sample.jsonl</code> の出力で、手を加えていません。ツールの出力は英語です。</p>
+
+<pre><code>tokenreach: the part of your Claude Code usage each kind of token-saving tool reaches
+
+Read: 1 log file; records 2026-11-20 to 2026-11-20; 41 API calls.
+Skipped: 0 unreadable lines, 0 unreadable files.
+
+Where the cost goes (token counts weighted by official price ratios; no dollar amounts)
+  Claude Code keeps the conversation so far in a cache; writing it there and reading it back are both billed.
+  Model output                       about 16%
+  Writing context into the cache     about 33%
+  Reading cached context again       about 51%
+  New input not from the cache       about 0.0%
+
+What each kind of tool reaches (estimates)
+  A tool result stays in the conversation and is sent again on every later call. Shares count those repeats.
+  Share of cost: the column to compare tools by.
+  Share of prompt: share of everything sent to the model on each call (new input plus cache).
+  Kind of tool                 Part it reaches                          Share of cost   Share of prompt
+  output shorteners            model output                             about 16%       -
+  shell-output compressors     shell output                             about 11%       about 13%
+  file-read reducers           Read tool results                        about 12%       about 14%
+  tool-result reducers         all tool results                         about 24%       about 29%
+  fixed-prompt reducers        system prompt, tool definitions, other   about 58%       about 69%
+                               (remainder, not measured directly)
+
+Notes
+  - Shares estimate the part each kind of tool reaches directly, not savings; side effects move results.
+  - Too few suitable records to measure characters per token; a default rate was used for ASCII text.
+  - Few records or a poor fit between characters and tokens: treat the prompt shares as rough.
+
+Known tools (claims and third-party measurements) and all details: add --full</code></pre>
+
+<p>自分のログでは別の数字になります。</p>
+
+<h2>作った理由</h2>
+
+<p>節約ツールは、どれも送受信するものの一部にはたらきます。シェル出力を圧縮するツールはシェル出力に、答えを短くするツールはモデルの出力にはたらきます。</p>
+
+<p>ツールが示す割合は、その部分がどれだけ減ったかであって、全体の使用量が減った割合ではないことがあります。リーチは、その部分が自分の作業の中でどれくらいの大きさかを示します。ツールが減らす量ではありません。副作用で実際の結果が上にも下にも動きます。</p>
+
+<p>tokenreach は、自分のログから各部分の大きさを見積もります。ツールの良し悪しは言いません。ツールが直接はたらく部分がどれくらい大きいかを示します。</p>
+
+<p><code>--full</code> を付けると、知られたツールをいくつか並べます。各プロジェクトが自分で言っていることと、第三者が測った結果を、出典 URL 付きで載せます。これらの測定はほかの人の作業で取ったものです。なので、あなた自身の割合の横に並べるだけで、掛け算はしません。</p>
+
+<h2>ccusage との違い</h2>
+
+<p><a href="https://github.com/ccusage/ccusage">ccusage</a> は、トークンの合計と費用を日・月・セッション・課金ブロックごとに出します。tokenreach はその代わりではありません。出すものが違います。各部分にはたらくツールの種類ごとに、使用量の割合を出します。</p>
+
+<h2>約束していること</h2>
+
+<ul>
+  <li>通信はしません。どこにも何も送らず、エージェントも動かしません。</li>
+  <li>出力に入るのは、件数、割合、整えたモデル名、コマンドの系統名、ツールのデータにある URL だけです。メッセージの本文、コマンドの引数、ファイルのパスは出しません。</li>
+  <li>エラー時に出すのはエラーの種類だけです。<code>--debug</code> を付けない限り、パスやトレースバックは出しません。</li>
+  <li>依存する部品はありません。Python の標準ライブラリだけを使います。</li>
+  <li>MIT ライセンスです。</li>
+</ul>
+
+<p>このページを信じる必要はありません。本体は <code>tokenreach/</code> にある数本の短い Python ファイルです。通信のコードがないかは、import の行を検索すれば確かめられます。</p>
+
+<pre><code>grep -n "^import\|^from" tokenreach/*.py</code></pre>
+
+<h2>限界</h2>
+
+<ul>
+  <li>数字は、各種類のツールが直接はたらく部分の見積もりです。減る量の見積もりではありません。</li>
+  <li>実際の結果は、ツールがその部分をどれだけ変えるかと、副作用で決まります。副作用とは、指示が足されることや、呼び出しが増えたり減ったりすることです。結果は上にも下にも動きます。</li>
+  <li>プロンプトについては、すべて見積もりです。文字数をトークン数に換算しています。換算の比率は、できればログから測ります。測れない時は既定の値（ASCII 文字は 2.0 文字で 1 トークン、ASCII 以外の文字は 1 文字で 1.1 トークン）を使い、そのことを出力に書きます。</li>
+  <li>文脈の削り込みの一部はログに残りません。そのため、読み直しが多めに数えられることがあります。</li>
+  <li>システムプロンプト、ツールの定義、添付ファイル、画像は、文字としてログに残りません。この部分（固定のプロンプトを減らすツールの分）は残りから出した値で、直接は測っていません。ほかの見積もりの誤差は、すべてここに入ります。</li>
+  <li>RTK が直接はたらく範囲は、Bash コマンドの先頭の語で判定しています。オプションは見ていないので、この割合は少し高めに出ます。</li>
+  <li>費用は公式の価格の比率で出し、ドルの金額は出しません。価格の登録がないモデルは相対的な費用から外し、別に数えます。</li>
+  <li>ログの形式は公開されていません。想定と違う型の項目がある行は飛ばし、その件数を数えます。</li>
+</ul>
+
+<h2>データパック（有料・任意）</h2>
+
+<p>無料のツールにも、知られたツールの短い一覧が入っています。データパックはその長い版です。20 のツールについて、作者の主張と第三者の測定を、すべての数字に出典 URL を付けて載せています。中身は、ツールがもう読める形式のファイル 1 つです。</p>
+
+<pre><code>tokenreach report --full --data tools-full.toml</code></pre>
+
+<p>ファイルにあるツールは、あなたの割合の横に並んで出力に加わります。ツールは通信しないので、データはファイルで届きます。</p>
+
+<h3>データパックで出力に加わるもの</h3>
+
+<p>パックには 20 のツールが入っています。下はそのうち 2 つで、<code>tokenreach report --full --path examples/sample.jsonl --data tools-full.toml</code> の出力をそのまま載せています。「in your logs」は架空の見本セッションの値で、実際の利用ではありません。第三者の数字はほかの人の作業で測ったもので、あなたが同じ結果になるとは限りません。</p>
+
+<pre><code>  token-savior  [symbol navigation (MCP)]  https://github.com/Mibayy/token-savior
+    in your logs: about 12% of cost (about 14% of prompt)  (Read tool results)
+    author's claim: "97.9% on tsbench at -80% tokens" (harness not public; benchmark repo 404)
+    third party [verified]: -43% tokens (160,740 vs 284,473); computingforgeeks, n=1  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
+    note: Open points: measured only by computingforgeeks (one task, one run).
+  token-optimizer-mcp (ooples)  [cache of tool output (MCP)]  https://github.com/ooples/token-optimizer-mcp
+    in your logs: about 24% of cost (about 29% of prompt)  (all tool results)
+    author's claim: "20 to 70%, 95% on cache hits" (the article's quote of the project)
+    third party [verified]: -23% tokens (219,118); computingforgeeks, n=1  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
+    note: Open points: measured only by computingforgeeks (one task, one run).</code></pre>
+
+<p>買う前に読んでください。</p>
+
+<ul>
+  <li>なくても困りません。自分のログについての主な数字は、無料のツールですべて出ます。</li>
+  <li>中身はすべて公開されている情報です。誰でも集められます。代金は、集めて確かめるのにかかった時間の分です。</li>
+  <li>2 つの版があります。どちらも 1 回払いです。</li>
+</ul>
+
+<p>商品:</p>
+
+<ul>
+  <li>tokenreach データパック: 2 米ドル。買った日の時点のファイルです。</li>
+  <li>tokenreach データパック（更新付き）: 5 米ドル。同じファイルに加えて、買ってから 12 か月の間に出たこのファイルの更新をすべて受け取れます。更新の回数は約束していません。</li>
+</ul>
+
+<p>要点: 1 回払いで、こちらのアカウントは不要、定期購入もありません。ツールのソースは公開しています。14 日以内なら返金します。ファイルはただのテキストなので、使う前に中身を読めます。</p>
+
+<p class="buy">
+  <a id="buy" href="#" data-pay-url="" hidden>データパックを買う（2 米ドル）</a>
+  <span id="not-on-sale">まだ販売していません。</span>
+</p>
+
+<p class="buy">
+  <a id="buy-updates" href="#" data-pay-url="" hidden>12 か月の更新付きデータパックを買う（5 米ドル）</a>
+  <span id="not-on-sale-updates">まだ販売していません。</span>
+</p>
+
+<p>支払いは、販売元（seller of record）である Creem が扱います。14 日以内に申し出れば全額を返金します。<a href="../terms.html">利用規約</a>と<a href="../privacy.html">プライバシーポリシー</a>を見てください。</p>
+
+<h2 id="after-buying">買った後</h2>
+
+<p>Creem から、ダウンロードのリンクが入った領収メールが届きます。ファイルは、そのメールからたどれる Creem の購入者ページにもあります。更新付きの版を買った場合は、更新のたびに新しいファイルがそこに加わります。</p>
+
+<p>ファイルを保存したら、次を実行します。</p>
+
+<pre><code>tokenreach report --full --data tools-full.toml</code></pre>
+
+<p>ファイルが届かない時や、何かおかしい時は <a href="mailto:hello@fognoc.com">hello@fognoc.com</a> へメールしてください。</p>
+
+<h2>ソースとライセンス</h2>
+
+<p>ソース: <a href="https://github.com/fognoc/tokenreach">https://github.com/fognoc/tokenreach</a></p>
+
+<p>ライセンス: MIT。リポジトリの <code>LICENSE</code> ファイルを見てください。</p>
+
+<footer>
+<p>このページはほかのサイトから何も読み込まず、利用状況の追跡もしません。</p>
+<p><a href="../privacy.html">プライバシーポリシー（英語）</a> · <a href="../terms.html">利用規約（英語）</a> · 問い合わせ: <a href="mailto:hello@fognoc.com">hello@fognoc.com</a></p>
+<p>公開: fognoc</p>
+</footer>
+
+<script>
+  (function () {
+    [["buy", "not-on-sale"], ["buy-updates", "not-on-sale-updates"]].forEach(function (ids) {
+      var a = document.getElementById(ids[0]);
+      var url = a.getAttribute("data-pay-url");
+      if (url) {
+        a.href = url;
+        a.hidden = false;
+        document.getElementById(ids[1]).hidden = true;
+      }
+    });
+  })();
+</script>
+</body>
+</html>

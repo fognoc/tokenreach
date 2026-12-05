@@ -35,6 +35,12 @@ To let Claude Code run the report for you and explain it, add the skill:
 npx skills add fognoc/tokenreach --skill tokenreach
 ```
 
+Or install it as a Claude Code plugin (Claude Code 2.1.275 or later):
+
+```
+/plugin install tokenreach --marketplace fognoc/tokenreach
+```
+
 Project page: https://fognoc.github.io/tokenreach/
 
 ## How it differs from ccusage
@@ -185,4 +191,7 @@ status = "verified"
 | docs/terms.html | Terms of Service for the paid data pack |
 | docs/llms.txt | Short plain-text summary for AI agents |
 | docs/CNAME | Custom domain for GitHub Pages |
+| docs/ja/index.html | Japanese version of the project page |
+| .claude-plugin/plugin.json | Claude Code plugin manifest (the skill as a plugin) |
+| .claude-plugin/marketplace.json | Lets `/plugin install` find the plugin in this repository |
 | .gitignore | Files kept out of the repository |

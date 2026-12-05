@@ -1,0 +1,11 @@
+{
+  "name": "fognoc-tokenreach",
+  "owner": { "name": "fognoc", "url": "https://github.com/fognoc" },
+  "plugins": [
+    {
+      "name": "tokenreach",
+      "source": "./",
+      "description": "Claude Code token usage analyzer: shows where your tokens go, by kind of token-saving tool. Reads local logs only."
+    }
+  ]
+}
