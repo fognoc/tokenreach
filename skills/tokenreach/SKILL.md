@@ -1,6 +1,6 @@
 ---
 name: tokenreach
-description: Estimate, from the user's local Claude Code logs, how large the part each kind of token-saving tool reaches is (shell output, model output, file reads, tool results). Use when the user is considering a token-saving tool, or asks about their token usage, costs or usage limits.
+description: Claude Code token usage analyzer. Reads the user's local Claude Code logs and shows where their tokens go, split by the kind of token-saving tool that works on each part (output shorteners such as caveman, shell-output compressors such as RTK, file-read reducers, tool-result reducers, fixed-prompt reducers), so they can measure first, before installing one. Reach is the part a kind of tool works on directly, not the amount it saves. Use when the user asks "where do my tokens go", "is RTK worth it for me", "should I install a token-saving plugin", "analyze my Claude Code usage", says their tokens burn too fast, or asks about token usage, costs or usage limits.
 ---
 
 # tokenreach

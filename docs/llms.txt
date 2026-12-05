@@ -1,6 +1,8 @@
 # tokenreach
 
-> A small, free command line tool (MIT license). It reads your local Claude Code logs and estimates the part of your usage that each kind of token-saving tool reaches. Reach means the part of usage a kind of tool works on directly. It is not the amount the tool saves.
+> A Claude Code token usage analyzer: a small, free command line tool (MIT license). It reads your local Claude Code logs and shows where your tokens go, split by the kind of token-saving tool that works on each part: output shorteners such as caveman, shell-output compressors such as RTK, file-read reducers, tool-result reducers and fixed-prompt reducers. Use it to measure first, before you install one. Reach means the part of usage a kind of tool works on directly. It is not the amount the tool saves.
+
+How it differs from ccusage: ccusage reports token totals and cost by day, month, session and billing block. tokenreach does not replace it. It reports the share of your usage by the kind of tool that works on each part.
 
 Run it (needs Python 3.11 or later, no dependencies):
 

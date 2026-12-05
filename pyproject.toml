@@ -2,7 +2,7 @@
 [project]
 name = "tokenreach"
 version = "0.5.0"
-description = "From your own Claude Code logs, see how big the part each token-saving tool works on really is."
+description = "Claude Code token usage analyzer: reads your local logs and shows where your tokens go, split by the kind of token-saving tool (caveman, RTK, ...) that works on each part, so you can measure before you install one."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>tokenreach: the part of your Claude Code usage each kind of token-saving tool reaches</title>
-<meta name="description" content="A small free CLI (MIT). It reads your local Claude Code logs and estimates the part of your usage that each kind of token-saving tool works on directly. No network access.">
+<title>tokenreach: Claude Code token usage analyzer. See where your tokens go before you install a token-saving tool</title>
+<meta name="description" content="A free Claude Code token usage analyzer (MIT CLI). It reads your local logs and shows where your tokens go, split by the kind of token-saving tool that works on each part (caveman, RTK and others), so you can measure first. No network access.">
 <link rel="canonical" href="https://tokenreach.fognoc.com/">
 <style>
   :root {
@@ -59,7 +59,7 @@
 
 <h1>tokenreach</h1>
 
-<p>A small, free command line tool. It reads your local Claude Code logs and estimates the part of your usage that each kind of token-saving tool reaches. Run it before you install such a tool, to see how much of your usage the tool works on.</p>
+<p>A Claude Code token usage analyzer: a small, free command line tool. It reads your local Claude Code logs and shows where your tokens go, split by the kind of token-saving tool that works on each part: output shorteners such as caveman, shell-output compressors such as RTK, file-read reducers, tool-result reducers and fixed-prompt reducers. Use it to measure first, before you install one.</p>
 
 <p>Reach means the part of your usage that a kind of tool works on directly; it is not the amount the tool saves.</p>
 
@@ -114,6 +114,10 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 
 <p>With <code>--full</code>, the report also lists a few known tools with what each project says about itself and what third parties measured, each with a source URL. These measurements come from other workloads, so they are shown next to your share and are not multiplied with it.</p>
 
+<h2>How it differs from ccusage</h2>
+
+<p><a href="https://github.com/ccusage/ccusage">ccusage</a> reports token totals and cost by day, month, session and billing block. tokenreach does not replace it. It reports a different thing: the share of your usage by the kind of tool that works on each part.</p>
+
 <h2>What it promises</h2>
 
 <ul>
@@ -149,6 +153,21 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 
 <p>Tools in the file are added to the report, next to your own shares. The tool does not go online, so the data comes to you as a file.</p>
 
+<h3>What the data pack adds to the report</h3>
+
+<p>The pack has 20 tools. This shows two of them, as they appear in the output of <code>tokenreach report --full --path examples/sample.jsonl --data tools-full.toml</code>, unchanged. "in your logs" is the made-up sample session, not real usage. The third-party figures were measured on other people's workloads; they are not what you would get.</p>
+
+<pre><code>  token-savior  [symbol navigation (MCP)]  https://github.com/Mibayy/token-savior
+    in your logs: about 12% of cost (about 14% of prompt)  (Read tool results)
+    author's claim: "97.9% on tsbench at -80% tokens" (harness not public; benchmark repo 404)
+    third party [verified]: -43% tokens (160,740 vs 284,473); computingforgeeks, n=1  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
+    note: Open points: measured only by computingforgeeks (one task, one run).
+  token-optimizer-mcp (ooples)  [cache of tool output (MCP)]  https://github.com/ooples/token-optimizer-mcp
+    in your logs: about 24% of cost (about 29% of prompt)  (all tool results)
+    author's claim: "20 to 70%, 95% on cache hits" (the article's quote of the project)
+    third party [verified]: -23% tokens (219,118); computingforgeeks, n=1  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
+    note: Open points: measured only by computingforgeeks (one task, one run).</code></pre>
+
 <p>Please read this before you buy:</p>
 
 <ul>
@@ -163,6 +182,8 @@ Known tools (claims and third-party measurements) and all details: add --full</c
   <li>tokenreach data pack: 2 US dollars. The file as it is on the day you buy.</li>
   <li>tokenreach data pack with updates: 5 US dollars. The same file, plus every update of it published in the 12 months after you buy. No number of updates is promised.</li>
 </ul>
+
+<p>In short: one-time payment, no account with us, no subscription, the source of the tool is public, refund within 14 days, and the file is plain text you can read before using it.</p>
 
 <p class="buy">
   <a id="buy" href="#" data-pay-url="" hidden>Buy the data pack (2 USD)</a>

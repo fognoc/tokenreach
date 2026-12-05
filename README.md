@@ -1,8 +1,10 @@
 # tokenreach
 
-Reads your local Claude Code logs and estimates how large the part each kind of token-saving tool reaches is, next to
-what the tools claim and what third parties measured. Reach means the part of your usage that a kind of tool works on
-directly; it is not the amount the tool saves.
+A Claude Code token usage analyzer. It reads your local Claude Code logs and shows where your tokens go, split by the
+kind of token-saving tool that works on each part: output shorteners such as caveman, shell-output compressors such as
+RTK, file-read reducers, tool-result reducers and fixed-prompt reducers. Use it to measure first, before you install
+one. Reach means the part of your usage that a kind of tool works on directly; it is not the amount the tool saves.
+With `--full` the report also lists known tools, what they claim and what third parties measured.
 
 ## Run it
 
@@ -34,6 +36,12 @@ npx skills add fognoc/tokenreach --skill tokenreach
 ```
 
 Project page: https://fognoc.github.io/tokenreach/
+
+## How it differs from ccusage
+
+[ccusage](https://github.com/ccusage/ccusage) reports token totals and cost by day, month, session and billing block.
+tokenreach does not replace it. It reports a different thing: the share of your usage by the kind of tool that works
+on each part.
 
 ## What it tells you
 
