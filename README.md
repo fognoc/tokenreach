@@ -27,6 +27,14 @@ Needs Python 3.11 or later. No dependencies. Options for `report`:
 - `--data FILE`: an extra tools data file, distributed separately (see below)
 - `--debug`: full error details if something unexpected fails
 
+To let Claude Code run the report for you and explain it, add the skill:
+
+```
+npx skills add fognoc/tokenreach --skill tokenreach
+```
+
+Project page: https://fognoc.github.io/tokenreach/
+
 ## What it tells you
 
 Each share is the size of the part a kind of tool reaches directly, not the amount it saves. Side effects can
