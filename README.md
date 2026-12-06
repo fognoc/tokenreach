@@ -203,6 +203,9 @@ one result per tool).
 | docs/terms.html | Terms of Service for the paid data pack |
 | docs/llms.txt | Short plain-text summary for AI agents |
 | docs/CNAME | Custom domain for GitHub Pages |
+| docs/robots.txt | Tells search engines where the sitemap is |
+| docs/sitemap.xml | List of the site pages for search engines |
+| docs/dc96e7cdee554066069f150cc3e539f2.txt | IndexNow key file (lets the site notify search engines of changes) |
 | docs/ja/index.html | Japanese version of the project page |
 | .claude-plugin/plugin.json | Claude Code plugin manifest (the skill as a plugin) |
 | .claude-plugin/marketplace.json | Lets `/plugin install` find the plugin in this repository |
