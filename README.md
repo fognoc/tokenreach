@@ -197,6 +197,7 @@ one result per tool).
 | tests/test_tokenreach.py | Tests on small synthetic logs, and the README example |
 | tests/test_robustness.py | Tests for malformed records, unreadable files and unexpected errors |
 | pyproject.toml | Package, lint (ruff) and test (pytest) settings |
+| .github/workflows/release.yml | Publishes to PyPI when a version tag is pushed (no API token stored) |
 | LICENSE | MIT license |
 | docs/index.html | Project page (static, no external requests) |
 | docs/privacy.html | Privacy Policy (static, no external requests) |
