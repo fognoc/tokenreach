@@ -151,7 +151,7 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 
 <h2>データパック（有料・任意）</h2>
 
-<p>無料のツールにも、知られたツールの短い一覧が入っています。データパックはその長い版です。20 のツールについて、作者の主張と第三者の測定を、すべての数字に出典 URL を付けて載せています。中身は、ツールがもう読める形式のファイル 1 つです。</p>
+<p>無料のツールにも、知られたツールの短い一覧が入っています。データパックはその長い版で、20 のツールについて作者の主張を載せています。そのうち 10 のツールには第三者の測定が計 17 件あり、測定ごとに出典 URL を付けています。残りの 10 のツールは作者の主張だけです。17 件のうち 7 件は、同じ 1 つのページ（computingforgeeks。1 つの作業で、ツールごとに結果は 1 つ）から取っています。中身は、ツールがもう読める形式のファイル 1 つです。</p>
 
 <pre><code>tokenreach report --full --data tools-full.toml</code></pre>
 
@@ -159,18 +159,24 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 
 <h3>データパックで出力に加わるもの</h3>
 
-<p>パックには 20 のツールが入っています。下はそのうち 2 つで、<code>tokenreach report --full --path examples/sample.jsonl --data tools-full.toml</code> の出力をそのまま載せています。「in your logs」は架空の見本セッションの値で、実際の利用ではありません。第三者の数字はほかの人の作業で測ったもので、あなたが同じ結果になるとは限りません。</p>
+<p>パックには 20 のツールが入っています。下はそのうち 3 つで、<code>tokenreach report --full --path examples/sample.jsonl --data tools-full.toml</code> の出力をそのまま載せています。「in your logs」は架空の見本セッションの値で、実際の利用ではありません。第三者の数字はほかの人の作業で測ったもので、あなたが同じ結果になるとは限りません。3 つ目の Headroom は、第三者の測定で費用が減らずに増えた例です。</p>
 
 <pre><code>  token-savior  [symbol navigation (MCP)]  https://github.com/Mibayy/token-savior
     in your logs: about 12% of cost (about 14% of prompt)  (Read tool results)
     author's claim: "97.9% on tsbench at -80% tokens" (harness not public; benchmark repo 404)
-    third party [verified]: -43% tokens (160,740 vs 284,473); computingforgeeks, n=1  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
+    third party [verified]: -43% tokens (160,740 vs 284,473); computingforgeeks, one task, one result per tool; 7 of the measurements in this file come from this one page; not run under the same conditions as figures from other sources  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
     note: Open points: measured only by computingforgeeks (one task, one run).
   token-optimizer-mcp (ooples)  [cache of tool output (MCP)]  https://github.com/ooples/token-optimizer-mcp
     in your logs: about 24% of cost (about 29% of prompt)  (all tool results)
-    author's claim: "20 to 70%, 95% on cache hits" (the article's quote of the project)
-    third party [verified]: -23% tokens (219,118); computingforgeeks, n=1  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
-    note: Open points: measured only by computingforgeeks (one task, one run).</code></pre>
+    author's claim: the "95%" and "20 to 70%" figures often quoted for it are not in its README (checked 2026-12-06). computingforgeeks writes "The 95% reduction headline applies only to cache hits" and, as its own estimate, "Expect 20 to 40% in normal use, 70 to 90% on genuinely repetitive sessions"
+    third party [verified]: -23% tokens (219,118); computingforgeeks, one task, one result per tool; 7 of the measurements in this file come from this one page; not run under the same conditions as figures from other sources  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
+    note: Open points: measured only by computingforgeeks (one task, one run).
+  Headroom  [API-boundary compression proxy]  https://github.com/headroomlabs-ai/headroom
+    in your logs: about 84% of cost (about 100% of prompt)  (everything sent to the model)
+    author's claim: "20% fewer tokens for coding agents, 60-95% fewer tokens for JSON" (GitHub repository description); "21-57% fewer input tokens on four agent scenarios" (README)
+    third party [verified]: billed cost +48.4%, cost per success 1.464x baseline; PointFive, same study as RTK  https://www.alphaxiv.org/abs/2607.12161
+    third party [verified]: 2.8% of spend saved (compressor run on recorded tool results); blogger replay  https://codepointer.dev/p/cutting-llm-token-costs-with-rtk
+    note: Open points: PointFive paper: which arm the Go result (27/40 to 15/40) belongs to?</code></pre>
 
 <p>買う前に読んでください。</p>
 
@@ -190,13 +196,11 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 <p>要点: 1 回払いで、こちらのアカウントは不要、定期購入もありません。ツールのソースは公開しています。14 日以内なら返金します。ファイルはただのテキストなので、使う前に中身を読めます。</p>
 
 <p class="buy">
-  <a id="buy" href="#" data-pay-url="https://creem.io/payment/prod_5Bhn5DP0IuKuKRyFPpmnku" hidden>データパックを買う（2 米ドル）</a>
-  <span id="not-on-sale">まだ販売していません。</span>
+  <a id="buy" href="https://creem.io/payment/prod_5Bhn5DP0IuKuKRyFPpmnku">データパックを買う（2 米ドル）</a>
 </p>
 
 <p class="buy">
-  <a id="buy-updates" href="#" data-pay-url="https://creem.io/payment/prod_kyTfhrrdaQbCJlyCtEniD" hidden>12 か月の更新付きデータパックを買う（5 米ドル）</a>
-  <span id="not-on-sale-updates">まだ販売していません。</span>
+  <a id="buy-updates" href="https://creem.io/payment/prod_kyTfhrrdaQbCJlyCtEniD">12 か月の更新付きデータパックを買う（5 米ドル）</a>
 </p>
 
 <p>支払いは、販売元（seller of record）である Creem が扱います。14 日以内に申し出れば全額を返金します。<a href="../terms.html">利用規約</a>と<a href="../privacy.html">プライバシーポリシー</a>を見てください。</p>
@@ -222,19 +226,5 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 <p><a href="../privacy.html">プライバシーポリシー（英語）</a> · <a href="../terms.html">利用規約（英語）</a> · 問い合わせ: <a href="mailto:hello@fognoc.com">hello@fognoc.com</a></p>
 <p>公開: fognoc</p>
 </footer>
-
-<script>
-  (function () {
-    [["buy", "not-on-sale"], ["buy-updates", "not-on-sale-updates"]].forEach(function (ids) {
-      var a = document.getElementById(ids[0]);
-      var url = a.getAttribute("data-pay-url");
-      if (url) {
-        a.href = url;
-        a.hidden = false;
-        document.getElementById(ids[1]).hidden = true;
-      }
-    });
-  })();
-</script>
 </body>
 </html>

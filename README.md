@@ -152,6 +152,18 @@ source = "https://example.com/measurement"
 status = "verified"
 ```
 
+## Paid data pack
+
+A longer tools list is sold separately as one file, `tools-full.toml`, to pass with `--data`. It lists 20 tools with
+what each author claims. 10 of them also have third-party measurements, 17 in all, each with its own source URL; the
+other 10 have only the author's claim. 7 of the 17 measurements come from the same computingforgeeks page (one task,
+one result per tool).
+
+- Price: 2 USD, or 5 USD with the updates of the file published in the 12 months after purchase. One-time payment.
+- Full refund on request within 14 days.
+- Sold through Creem (the seller of record). Buy page: https://tokenreach.fognoc.com/
+- The free tool works without it.
+
 ## What stays on your machine
 
 - No network access. Nothing is sent anywhere, and no agent is run.

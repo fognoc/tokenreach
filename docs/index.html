@@ -151,7 +151,7 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 
 <h2>Data pack (paid, optional)</h2>
 
-<p>The free tool includes a short list of known tools. The data pack is a longer list: 20 tools, each with what its author claims and what third parties measured, with a source URL for every number. It is one file in the same format the tool already reads.</p>
+<p>The free tool includes a short list of known tools. The data pack is a longer list of 20 tools, with what each author claims. 10 of them also have third-party measurements, 17 in all, each with its own source URL. The other 10 have only the author's claim. 7 of the 17 measurements come from the same page (computingforgeeks: one task, one result per tool). It is one file in the same format the tool already reads.</p>
 
 <pre><code>tokenreach report --full --data tools-full.toml</code></pre>
 
@@ -159,18 +159,24 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 
 <h3>What the data pack adds to the report</h3>
 
-<p>The pack has 20 tools. This shows two of them, as they appear in the output of <code>tokenreach report --full --path examples/sample.jsonl --data tools-full.toml</code>, unchanged. "in your logs" is the made-up sample session, not real usage. The third-party figures were measured on other people's workloads; they are not what you would get.</p>
+<p>The pack has 20 tools. This shows three of them, as they appear in the output of <code>tokenreach report --full --path examples/sample.jsonl --data tools-full.toml</code>, unchanged. "in your logs" is the made-up sample session, not real usage. The third-party figures were measured on other people's workloads; they are not what you would get. The third example, Headroom, is one where a third-party measurement found higher cost, not lower.</p>
 
 <pre><code>  token-savior  [symbol navigation (MCP)]  https://github.com/Mibayy/token-savior
     in your logs: about 12% of cost (about 14% of prompt)  (Read tool results)
     author's claim: "97.9% on tsbench at -80% tokens" (harness not public; benchmark repo 404)
-    third party [verified]: -43% tokens (160,740 vs 284,473); computingforgeeks, n=1  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
+    third party [verified]: -43% tokens (160,740 vs 284,473); computingforgeeks, one task, one result per tool; 7 of the measurements in this file come from this one page; not run under the same conditions as figures from other sources  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
     note: Open points: measured only by computingforgeeks (one task, one run).
   token-optimizer-mcp (ooples)  [cache of tool output (MCP)]  https://github.com/ooples/token-optimizer-mcp
     in your logs: about 24% of cost (about 29% of prompt)  (all tool results)
-    author's claim: "20 to 70%, 95% on cache hits" (the article's quote of the project)
-    third party [verified]: -23% tokens (219,118); computingforgeeks, n=1  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
-    note: Open points: measured only by computingforgeeks (one task, one run).</code></pre>
+    author's claim: the "95%" and "20 to 70%" figures often quoted for it are not in its README (checked 2026-12-06). computingforgeeks writes "The 95% reduction headline applies only to cache hits" and, as its own estimate, "Expect 20 to 40% in normal use, 70 to 90% on genuinely repetitive sessions"
+    third party [verified]: -23% tokens (219,118); computingforgeeks, one task, one result per tool; 7 of the measurements in this file come from this one page; not run under the same conditions as figures from other sources  https://computingforgeeks.com/reduce-claude-code-token-usage-tools/
+    note: Open points: measured only by computingforgeeks (one task, one run).
+  Headroom  [API-boundary compression proxy]  https://github.com/headroomlabs-ai/headroom
+    in your logs: about 84% of cost (about 100% of prompt)  (everything sent to the model)
+    author's claim: "20% fewer tokens for coding agents, 60-95% fewer tokens for JSON" (GitHub repository description); "21-57% fewer input tokens on four agent scenarios" (README)
+    third party [verified]: billed cost +48.4%, cost per success 1.464x baseline; PointFive, same study as RTK  https://www.alphaxiv.org/abs/2607.12161
+    third party [verified]: 2.8% of spend saved (compressor run on recorded tool results); blogger replay  https://codepointer.dev/p/cutting-llm-token-costs-with-rtk
+    note: Open points: PointFive paper: which arm the Go result (27/40 to 15/40) belongs to?</code></pre>
 
 <p>Please read this before you buy:</p>
 
@@ -190,13 +196,11 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 <p>In short: one-time payment, no account with us, no subscription, the source of the tool is public, refund within 14 days, and the file is plain text you can read before using it.</p>
 
 <p class="buy">
-  <a id="buy" href="#" data-pay-url="https://creem.io/payment/prod_5Bhn5DP0IuKuKRyFPpmnku" hidden>Buy the data pack (2 USD)</a>
-  <span id="not-on-sale">Not on sale yet.</span>
+  <a id="buy" href="https://creem.io/payment/prod_5Bhn5DP0IuKuKRyFPpmnku">Buy the data pack (2 USD)</a>
 </p>
 
 <p class="buy">
-  <a id="buy-updates" href="#" data-pay-url="https://creem.io/payment/prod_kyTfhrrdaQbCJlyCtEniD" hidden>Buy the data pack with 12 months of updates (5 USD)</a>
-  <span id="not-on-sale-updates">Not on sale yet.</span>
+  <a id="buy-updates" href="https://creem.io/payment/prod_kyTfhrrdaQbCJlyCtEniD">Buy the data pack with 12 months of updates (5 USD)</a>
 </p>
 
 <p>Payment is handled by Creem, the seller of record. Full refund on request within 14 days. See the <a href="terms.html">Terms of Service</a> and the <a href="privacy.html">Privacy Policy</a>.</p>
@@ -222,19 +226,5 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 <p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> · Support: <a href="mailto:hello@fognoc.com">hello@fognoc.com</a></p>
 <p>Published by fognoc.</p>
 </footer>
-
-<script>
-  (function () {
-    [["buy", "not-on-sale"], ["buy-updates", "not-on-sale-updates"]].forEach(function (ids) {
-      var a = document.getElementById(ids[0]);
-      var url = a.getAttribute("data-pay-url");
-      if (url) {
-        a.href = url;
-        a.hidden = false;
-        document.getElementById(ids[1]).hidden = true;
-      }
-    });
-  })();
-</script>
 </body>
 </html>

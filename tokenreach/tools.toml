@@ -68,7 +68,7 @@ part = "ai_output"
 touches = "fixed instructions + AI output"
 
 [[tool.measurement]]
-value = "about 29% lower cost on one task ($0.2666 to $0.1886)"
+value = "-40% total tokens on one task (171,657 vs 284,473, from the page); cost $0.2666 to $0.1886 on the page, about -29% (our calculation)"
 how = "one task"
 source = "https://computingforgeeks.com/reduce-claude-code-token-usage-tools/"
 status = "verified"

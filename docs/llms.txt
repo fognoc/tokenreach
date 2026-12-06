@@ -18,7 +18,7 @@ What it does not do:
 
 Paid, optional data pack (sold through Creem, the seller of record):
 
-- tokenreach data pack: 2 USD, one time. One TOML file (tools-full.toml) with a longer list of known tools, their claims and third-party measurements, each with a source URL.
+- tokenreach data pack: 2 USD, one time. One TOML file (tools-full.toml) listing 20 known tools with what each author claims. 10 of them also have third-party measurements, 17 in all, each with its own source URL; the other 10 have only the author's claim. 7 of the 17 measurements come from the same computingforgeeks page (one task, one result per tool).
 - tokenreach data pack with updates: 5 USD, one time. The same file plus every update of it published in the 12 months after purchase.
 - The free tool is enough for most people. It gives all of the main numbers about your own logs.
 
