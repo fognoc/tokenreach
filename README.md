@@ -9,10 +9,10 @@ With `--full` the report also lists known tools, what they claim and what third 
 ## Run it
 
 ```
-uvx --from git+https://github.com/fognoc/tokenreach tokenreach report
+uvx tokenreach report
 ```
 
-After the PyPI release: `uvx tokenreach report`. From a clone, with no install:
+Or `pip install tokenreach`. From a clone, with no install:
 
 ```
 git clone https://github.com/fognoc/tokenreach

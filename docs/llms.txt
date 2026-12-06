@@ -6,7 +6,7 @@ How it differs from ccusage: ccusage reports token totals and cost by day, month
 
 Run it (needs Python 3.11 or later, no dependencies):
 
-    uvx --from git+https://github.com/fognoc/tokenreach tokenreach report
+    uvx tokenreach report
 
 Options: --days N, --path DIR_OR_FILE, --full (every breakdown), --json (all numbers as JSON).
 
