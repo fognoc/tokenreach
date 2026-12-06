@@ -282,6 +282,40 @@ def test_bad_data_file_names_line_and_field(tmp_path, capsys):
 
 def test_bundled_tools_file_is_valid():
     assert [t["name"] for t in TOOLS] == ["RTK", "Caveman", "claude-token-efficient"]
+    assert all(t["known_issues"] and t["last_release"] for t in TOOLS)
+
+
+SHEET = """
+[[tool]]
+name = "NewTool"
+url = "https://example.com/new"
+kind = "output shorteners"
+part = "ai_output"
+repo = "https://example.com/repo"
+stars = "1 on 2026-12-07"
+known_issues = [{{ text = "A bug.", url = "https://example.com/issues/1", checked = "2026-12-07" }}]
+conflicts = [{entry}]
+"""
+
+
+def test_data_file_with_quick_reference_fields_is_read_but_not_shown(tmp_path, capsys):
+    extra = tmp_path / "extra.toml"
+    extra.write_text(SHEET.format(entry=""), encoding="utf-8")
+    log = write_log(tmp_path / "a.jsonl", [])
+    assert main(["report", "--path", str(log), "--json", "--data", str(extra)]) == 0
+    tools = {t["name"]: t for t in json.loads(capsys.readouterr().out)["known_tools"]}
+    assert "NewTool" in tools and not {"repo", "stars", "known_issues", "conflicts"} & set(tools["NewTool"])
+    assert main(["report", "--path", str(log), "--full", "--data", str(extra)]) == 0
+    assert "A bug." not in capsys.readouterr().out
+
+
+def test_bad_quick_reference_entry_names_line_and_field(tmp_path, capsys):
+    extra = tmp_path / "extra.toml"
+    extra.write_text(SHEET.format(entry='{ text = "No link." }'), encoding="utf-8")
+    log = write_log(tmp_path / "a.jsonl", [])
+    assert main(["report", "--path", str(log), "--data", str(extra)]) == 2
+    err = capsys.readouterr().err
+    assert "line 10" in err and "'conflicts' has an item whose 'url' is missing" in err
 
 
 ROOT = Path(__file__).resolve().parent.parent

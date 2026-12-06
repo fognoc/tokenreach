@@ -18,7 +18,7 @@ What it does not do:
 
 Paid, optional data pack (sold through Creem, the seller of record):
 
-- tokenreach data pack: 2 USD, one time. One TOML file (tools-full.toml) listing 20 known tools with what each author claims. 10 of them also have third-party measurements, 17 in all, each with its own source URL; the other 10 have only the author's claim. 7 of the 17 measurements come from the same computingforgeeks page (one task, one result per tool).
+- tokenreach data pack: 2 USD, one time. One TOML file (tools-full.toml) listing 20 known tools with what each author claims. 10 of them also have third-party measurements, 17 in all, each with its own source URL; the other 10 have only the author's claim. 7 of the 17 measurements come from the same computingforgeeks page (one task, one result per tool). Each tool also has a quick reference checked on 2026-12-07: what it changes, how to install it, how it plugs into Claude Code, the operating systems its README names (12 of 20), license, latest release and GitHub stars on that date. It lists 55 known issues from the projects' issue trackers (15 since closed; at least one for every tool), each as one sentence with a link, and 18 overlaps or clashes with other tools or Claude Code features (11 tools). Both lists are a selection, not a complete list, and do not rate the tools. The quick reference is not shown in the report. The free tokenreach/tools.toml has it for its three tools (RTK, Caveman, claude-token-efficient) as a sample.
 - tokenreach data pack with updates: 5 USD, one time. The same file plus every update of it published in the 12 months after purchase.
 - The free tool is enough for most people. It gives all of the main numbers about your own logs.
 

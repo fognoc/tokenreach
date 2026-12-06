@@ -14,9 +14,16 @@ TOOL_FIELDS = {
     "name": str, "url": str, "kind": str, "part": str, "claimed": str, "touches": str, "note": str,
     "independent_note": str, "covers": list, "covers_source": list, "measurement": list,
 }
+# Quick-reference fields: read and checked, not shown in the report.
+SHEET_FIELDS = {
+    "repo": str, "changes": str, "install": str, "claude_code": str, "platforms": str, "license": str,
+    "last_release": str, "stars": str, "known_issues": list, "conflicts": list,
+}
+TOOL_FIELDS |= SHEET_FIELDS
 REQUIRED_TOOL_FIELDS = ("name", "url", "kind", "part")
 MEASUREMENT_FIELDS = {"value": str, "how": str, "source": str, "date": str, "status": str}
 REQUIRED_MEASUREMENT_FIELDS = ("value", "source", "status")
+ENTRY_FIELDS = {"text": str, "url": str, "checked": str}  # one item of known_issues or conflicts
 
 
 class DataError(Exception):
@@ -88,7 +95,18 @@ def _check_tool(tool):
     for field in ("covers", "covers_source"):
         if not all(isinstance(x, str) and x.strip() for x in tool.get(field, [])):
             return field, "must be a list of non-empty strings"
-    return _check_measurements(tool.get("measurement", []))
+    return _check_entries(tool) or _check_measurements(tool.get("measurement", []))
+
+
+def _check_entries(tool):
+    for field in ("known_issues", "conflicts"):
+        for entry in tool.get(field, []):
+            if not isinstance(entry, dict):
+                return field, "must be a list of tables"
+            problem = _check_fields(entry, ENTRY_FIELDS, tuple(ENTRY_FIELDS))
+            if problem:
+                return field, f"has an item whose '{problem[0]}' {problem[1]}"
+    return None
 
 
 def _check_measurements(measurements):

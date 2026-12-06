@@ -1,5 +1,6 @@
 """Turn a Tally into the report: numbers as a dict (for --json), a short text summary, and full text (--full)."""
 
+from .data import SHEET_FIELDS
 from .logs import CONTEXT_ROWS, COST_PARTS, FAMILY_ORDER, RTK_KEY, TOOL_ROWS
 
 DEFAULT_ASCII_CHARS_PER_TOKEN = 2.0
@@ -212,7 +213,7 @@ def summarize(tally, n_files, unlisted_files, days, tools):
                   for kind, part, full_only in KINDS],
         "summary_notes": summary_notes(context),
         "known_tools": [
-            {**{k: v for k, v in t.items() if k not in ("covers", "covers_source")},
+            {**{k: v for k, v in t.items() if k not in ("covers", "covers_source", *SHEET_FIELDS)},
              "your_share": shares[t["part"]], "part_label": PART_LABELS.get(t["part"], "no countable part")}
             for t in tools
         ],

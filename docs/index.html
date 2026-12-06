@@ -153,6 +153,8 @@ Known tools (claims and third-party measurements) and all details: add --full</c
 
 <p>The free tool includes a short list of known tools. The data pack is a longer list of 20 tools, with what each author claims. 10 of them also have third-party measurements, 17 in all, each with its own source URL. The other 10 have only the author's claim. 7 of the 17 measurements come from the same page (computingforgeeks: one task, one result per tool). It is one file in the same format the tool already reads.</p>
 
+<p>Each of the 20 tools also has a quick reference, checked on 2026-12-07: what it changes, how to install it, how it plugs into Claude Code (hook, plugin, MCP server, rules file; given for 19), the operating systems its README names (12 of the 20 READMEs name them), license (19), latest release, and GitHub stars on that date. It lists 55 known issues from the projects' issue trackers (15 of them since closed), each as one sentence in our words with a link to the issue; every one of the 20 tools has at least one. It also lists 18 overlaps or clashes with other tools or Claude Code features, for 11 of the tools (8 from issues, 8 from READMEs, 2 from Claude Code docs; 5 of them link to an issue that is also in the known issues). Both lists are a selection, not a complete list, and they do not rate the tools. The quick reference is not shown in the report; read it in the file. The free <code>tokenreach/tools.toml</code> has the quick reference for its three tools (RTK, Caveman, claude-token-efficient) as a sample.</p>
+
 <pre><code>tokenreach report --full --data tools-full.toml</code></pre>
 
 <p>Tools in the file are added to the report, next to your own shares. The tool does not go online, so the data comes to you as a file.</p>

@@ -136,6 +136,8 @@ Fields of each `[[tool]]`:
 - `claimed`, `touches`, `note`, `independent_note` (text, optional)
 - `covers`, `covers_source` (lists of text): command prefixes and their source, only for `part = "rtk_commands"`
 - `[[tool.measurement]]`: `value`, `source`, `status` (`"verified"` or `"secondary"`) required; `how`, `date` optional
+- Quick reference (optional, not shown in the report): `repo`, `changes`, `install`, `claude_code`, `platforms`,
+  `license`, `last_release`, `stars` (text); `known_issues`, `conflicts` (lists of `{ text, url, checked }`)
 
 ```toml
 [[tool]]
@@ -158,6 +160,16 @@ A longer tools list is sold separately as one file, `tools-full.toml`, to pass w
 what each author claims. 10 of them also have third-party measurements, 17 in all, each with its own source URL; the
 other 10 have only the author's claim. 7 of the 17 measurements come from the same computingforgeeks page (one task,
 one result per tool).
+
+Each of the 20 tools also has a quick reference, checked on 2026-12-07: what it changes, how to install it, how it
+plugs into Claude Code (hook, plugin, MCP server, rules file; given for 19), the operating systems its README names
+(12 of the 20 READMEs name them), license (19), latest release, and GitHub stars on that date. It lists 55 known
+issues from the projects' issue trackers (15 of them since closed), each as one sentence in our words with a link to
+the issue; every one of the 20 tools has at least one. It also lists 18 overlaps or clashes with other tools or Claude
+Code features, for 11 of the tools (8 from issues, 8 from READMEs, 2 from Claude Code docs; 5 of them link to an issue
+that is also in the known issues). Both lists are a selection, not a complete list, and they do not rate the tools.
+The quick reference is not shown in the report; read it in the file. The bundled `tokenreach/tools.toml` has the
+quick reference for its three tools (RTK, Caveman, claude-token-efficient) as a sample.
 
 - Price: 2 USD, or 5 USD with the updates of the file published in the 12 months after purchase. One-time payment.
 - Full refund on request within 14 days.

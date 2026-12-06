@@ -12,6 +12,13 @@
 #                                "verified" = its own page was opened, "secondary" = reported by another site),
 #                                how, date
 # Only add numbers that come with a source URL.
+#
+# Quick reference (optional; checked 2026-12-07; not shown in the report). Here for these three tools as a sample:
+#   repo, changes, install, claude_code, platforms (as far as the README states them), license,
+#   last_release, stars (GitHub stars on the check date)   text
+#   known_issues, conflicts      lists of { text, url, checked }: bug reports, and overlaps with other tools
+#                                or Claude Code features. One sentence in our words plus the link; a selection,
+#                                not a complete list, and not a judgement of the tool.
 
 [[tool]]
 name = "RTK"
@@ -41,6 +48,24 @@ covers = [
   "ls", "tree", "find", "grep", "rg", "ast-grep", "diff", "wc", "cat", "head", "tail",
   "aws", "psql", "curl", "helm list", "terraform plan", "nix search",
 ]
+# Quick reference, checked 2026-12-07 (see the header).
+repo = "https://github.com/rtk-ai/rtk"
+changes = "Rewrites shell commands the agent runs (git, test runners, linters, docker, etc.) through a hook so the output reaches the model as a short summary."
+install = "brew install rtk | winget install rtk-ai.rtk | curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh | sh"
+claude_code = "Run `rtk init -g`; it registers a hook that rewrites the shell commands Claude Code runs. Then restart the agent."
+platforms = "macOS and Linux (Homebrew), Windows (winget; install script via WSL or Git Bash), WSL."
+license = "Apache-2.0 (GitHub shows Apache-2.0; README says the rtk-engine component is BUSL-1.1 and the default download is Apache-2.0 + BUSL-1.1)"
+last_release = "v1.3.0 (2026-11-30)"
+stars = "88,944 on 2026-12-07"
+known_issues = [
+  { text = "Per-tool filters can replace a hard failure (for example a pytest collection error) with a benign-looking summary, and the agent acts on the summary.", url = "https://github.com/rtk-ai/rtk/issues/2317", checked = "2026-12-07" },
+  { text = "On Windows, programs run through rtk.exe that use the MSYS/Cygwin runtime lose apostrophes and glob characters in arguments.", url = "https://github.com/rtk-ai/rtk/issues/4102", checked = "2026-12-07" },
+  { text = "The v1.2.0 musl x86_64 binaries exit with SIGILL on CPUs without AVX; v1.1.0 ran on the same machine.", url = "https://github.com/rtk-ai/rtk/issues/5043", checked = "2026-12-07" },
+]
+conflicts = [
+  { text = "In Claude Code auto mode, a Bash call that the hook rewrites loses the server-side review and gets its own local classifier request (reporter says this adds cost).", url = "https://github.com/rtk-ai/rtk/issues/4627", checked = "2026-12-07" },
+  { text = "The two rtk editions install a binary with the same name, so they cannot be installed together.", url = "https://github.com/rtk-ai/rtk#editions-and-licence", checked = "2026-12-07" },
+]
 
 [[tool.measurement]]
 value = "0% on a bash-heavy task"
@@ -53,6 +78,21 @@ name = "Caveman"
 url = "https://github.com/JuliusBrussee/caveman"
 kind = "output shorteners"
 part = "ai_output"
+# Quick reference, checked 2026-12-07 (see the header).
+repo = "https://github.com/JuliusBrussee/caveman"
+changes = "Installs a skill, hooks and a CLI that make the agent answer in short terse text and read less (README lists six parts, each with its own switch)."
+install = "npx @caveman-ai/cli@latest (needs Node.js 22.13+)"
+claude_code = "Plugin: `claude plugin marketplace add JuliusBrussee/caveman && claude plugin install caveman@caveman` (README: starts in every interactive session, subagents too). `npx @caveman-ai/cli@latest` also finds and sets up Claude Code."
+platforms = "macOS, Linux, Windows (PowerShell 5.1+ install script)."
+license = "Apache-2.0"
+last_release = "v5.1.0 (2026-11-30)"
+stars = "125,204 on 2026-12-07"
+known_issues = [
+  { text = "Reporter says terse output is ignored on Opus 5.5 even though the hooks fire every turn and the banner is injected.", url = "https://github.com/JuliusBrussee/caveman/issues/1318", checked = "2026-12-07" },
+  { text = "Plugin install skips the plugin's npm dependencies because the root uses a pnpm lockfile, which Claude Code plugin installs do not support.", url = "https://github.com/JuliusBrussee/caveman/issues/1307", checked = "2026-12-07" },
+  { text = "After install the skill does not show when typing / and auto-wrapping does not happen in Claude Code.", url = "https://github.com/JuliusBrussee/caveman/issues/1493", checked = "2026-12-07" },
+]
+conflicts = []
 
 [[tool.measurement]]
 value = "38% fewer tokens on one task (ultra mode)"
@@ -66,6 +106,19 @@ url = "https://github.com/drona23/claude-token-efficient"
 kind = "rule packs"
 part = "ai_output"
 touches = "fixed instructions + AI output"
+# Quick reference, checked 2026-12-07 (see the header).
+repo = "https://github.com/drona23/claude-token-efficient"
+changes = "A single CLAUDE.md of rules that asks the model for terse output (no preamble, no restating, no unrequested suggestions)."
+install = "Copy the repo's CLAUDE.md into the project root (or paste the short rules into a chat)."
+claude_code = "CLAUDE.md rules file in the project root; no hook or MCP."
+license = "MIT"
+last_release = "none published (no GitHub release or tag; last commit 2026-06-16)"
+stars = "6,245 on 2026-12-07"
+known_issues = [
+  { text = "Closed 2026-03-31: the rule against re-reading files can be unsafe when a formatter, another tool or the user changes the file mid-session; the reporter asked for a refinement.", url = "https://github.com/drona23/claude-token-efficient/issues/3", checked = "2026-12-07" },
+  { text = "Closed 2026-04-01: the ASCII-only header made Claude replace non-ASCII letters (Norwegian) with ASCII look-alikes in translations.", url = "https://github.com/drona23/claude-token-efficient/issues/2", checked = "2026-12-07" },
+]
+conflicts = []
 
 [[tool.measurement]]
 value = "-40% total tokens on one task (171,657 vs 284,473, from the page); cost $0.2666 to $0.1886 on the page, about -29% (our calculation)"
