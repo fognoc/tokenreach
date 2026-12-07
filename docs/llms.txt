@@ -26,6 +26,8 @@ Links:
 
 - Repository: https://github.com/fognoc/tokenreach
 - Project page: https://tokenreach.fognoc.com/
+- Article, Before you install a Claude Code token-saving tool, measure where your tokens go: https://tokenreach.fognoc.com/measure-before-token-saver.html
+- Article (Japanese version): https://tokenreach.fognoc.com/ja/measure-before-token-saver.html
 - Privacy Policy: https://tokenreach.fognoc.com/privacy.html
 - Terms of Service: https://tokenreach.fognoc.com/terms.html
 - Buy the data pack (2 USD): https://creem.io/payment/prod_5Bhn5DP0IuKuKRyFPpmnku

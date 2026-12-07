@@ -220,6 +220,8 @@ quick reference for its three tools (RTK, Caveman, claude-token-efficient) as a 
 | docs/sitemap.xml | List of the site pages for search engines |
 | docs/dc96e7cdee554066069f150cc3e539f2.txt | IndexNow key file (lets the site notify search engines of changes) |
 | docs/ja/index.html | Japanese version of the project page |
+| docs/measure-before-token-saver.html | Article: how to measure where your tokens go before installing a token-saving tool |
+| docs/ja/measure-before-token-saver.html | Japanese version of the article |
 | .claude-plugin/plugin.json | Claude Code plugin manifest (the skill as a plugin) |
 | .claude-plugin/marketplace.json | Lets `/plugin install` find the plugin in this repository |
 | .gitignore | Files kept out of the repository |

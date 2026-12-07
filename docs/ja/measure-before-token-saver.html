@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Claude Code の節約ツールを入れる前に、トークンの行き先を自分のログで測る</title>
+<meta name="description" content="Claude Code のトークン消費を分析する方法。会話ログ（jsonl）を手で、または tokenreach で読み、トークンがどこに使われているか（Bash の出力、ファイルの読み込み、モデルの出力の割合）を示します。シェル出力を縮める RTK や、答えを短くする caveman を入れる価値があるかを、入れる前に自分のログで確かめられます。">
+<link rel="canonical" href="https://tokenreach.fognoc.com/ja/measure-before-token-saver.html">
+<link rel="alternate" hreflang="en" href="https://tokenreach.fognoc.com/measure-before-token-saver.html">
+<link rel="alternate" hreflang="ja" href="https://tokenreach.fognoc.com/ja/measure-before-token-saver.html">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfaf7;
+    --fg: #1d1c1a;
+    --accent: #8a3a10;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171614;
+      --fg: #e7e4dd;
+      --accent: #e3a66c;
+    }
+  }
+  html { background: var(--bg); color: var(--fg); }
+  body {
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    max-width: 68ch;
+    font-family: "BIZ UDPGothic", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  h1 { font-size: 1.6rem; line-height: 1.3; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.2rem; line-height: 1.4; margin: 2.5rem 0 0.5rem; }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, "Liberation Mono", monospace; }
+  code { font-size: 0.92em; overflow-wrap: anywhere; }
+  pre {
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--fg);
+    border-bottom: 1px solid var(--fg);
+    margin: 1rem 0;
+  }
+  pre code { font-size: inherit; overflow-wrap: normal; white-space: pre; }
+  ul { padding-left: 1.25rem; }
+  li { margin: 0.25rem 0; }
+  em, i { font-style: normal; }
+  .buy { font-weight: 600; }
+  blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 2px solid var(--fg); }
+  footer { margin-top: 3rem; }
+</style>
+</head>
+<body>
+
+<p><a href="./">tokenreach</a> · <a href="../measure-before-token-saver.html" hreflang="en" lang="en">English</a> · 日本語</p>
+
+<h1>Claude Code の節約ツールを入れる前に、トークンの行き先を自分のログで測る</h1>
+
+<blockquote><p>節約ツールが減らせるのは、そのツールが触れる部分だけです。その部分の大きさは人によって違います。入れる前に、手元のログで測る方法をまとめました。</p></blockquote>
+
+<p>Claude Code のトークンを減らす道具は、今では数多くあります。紹介文には「60-90%」のような大きな数字もよく出てきます。請求額や利用上限が気になっていると、迷うのは 2 点です。どれが自分に効くのか。「90% 減」は自分の使用量全体の話なのか。この記事では、この 2 つに自分のログで答える方法を書きます。</p>
+
+<h2>「届く範囲」と「減る量」は別物です</h2>
+
+<p>節約ツールは、どれも送受信するものの一部にだけはたらきます。シェル出力を縮める道具はシェル出力に、答えを短くする道具はモデルの出力にはたらきます。ここでは、この部分を「届く範囲」と呼びます。</p>
+
+<p>紹介文の割合は、多くの場合その部分がどれだけ減ったかです。全体が減った割合ではありません。</p>
+
+<p>架空の例で考えます。シェル出力が費用の 10% で、道具がその半分を消すとします。直接の効果は全体の約 5% です。シェル出力が 40% の人なら、同じ道具でも届く範囲はずっと大きくなります。</p>
+
+<p>ただし、届く範囲はそのまま節約量にはなりません。道具が指示を足したり、呼び出しの回数が変わったりして、結果は上にも下にも動きます。届く範囲で分かるのは「効く余地がどこにあるか」までです。</p>
+
+<h2>ツールの結果は何度も払っています</h2>
+
+<p>Claude Code は、毎回の呼び出しでそれまでの会話を丸ごと送ります。テストの出力や読んだファイルの中身は会話に残ります。会話が終わるか圧縮されるまで、後の呼び出しのたびに送り直されます。</p>
+
+<p>送り直しの多くはキャッシュから読まれます。Anthropic の価格表では、キャッシュの読み出しは多くのモデルで通常入力の 0.1 倍です。一部の新しいモデルではもっと安くなります。一方、キャッシュへの書き込みは 5 分なら 1.25 倍、1 時間なら 2 倍です。出力は入力の 5 倍です。1 回は安くても、長い会話では同じ中身を何十回も払います。</p>
+
+<h2>まず手で確かめる</h2>
+
+<p>道具がなくても、生の数字は見られます。Claude Code は会話ごとに 1 つの JSONL ファイルを <code>~/.claude/projects/&lt;プロジェクトのフォルダ&gt;/</code> に書きます。1 行が 1 件の記録です。</p>
+
+<p>見るのは 2 種類の行です。</p>
+
+<ul>
+  <li>アシスタントの行: <code>message.usage</code> に 4 つの数があります。<code>input_tokens</code>（キャッシュ以外の新しい入力）、<code>cache_creation_input_tokens</code>（キャッシュへの書き込み）、<code>cache_read_input_tokens</code>（キャッシュからの読み出し）、<code>output_tokens</code>（モデルの出力）です。<code>message.content</code> には <code>tool_use</code> が並び、<code>id</code> と <code>name</code>（<code>Bash</code> や <code>Read</code>）が入っています。</li>
+  <li>その後のユーザーの行: <code>tool_result</code> があり、<code>tool_use_id</code> で元の呼び出しを指します。<code>content</code> が出力の本文です。</li>
+</ul>
+
+<p>次の短いスクリプトで両方を合計できます。同じ返答が同じ <code>message.id</code> で複数行に分かれることがあるので、id ごとに 1 回だけ数えます。</p>
+
+<pre><code>import json, sys
+from collections import Counter
+
+usage = Counter()
+names = {}           # tool_use id -&gt; tool name
+chars = Counter()    # tool name -&gt; characters of tool results
+seen = set()         # one reply can be written on several lines
+for line in open(sys.argv[1], encoding="utf-8"):
+    msg = json.loads(line).get("message") or {}
+    if msg.get("usage") and msg.get("id") not in seen:
+        seen.add(msg.get("id"))
+        for k, v in msg["usage"].items():
+            if isinstance(v, int):
+                usage[k] += v
+    content = msg.get("content")
+    if not isinstance(content, list):
+        continue
+    for block in content:
+        if block.get("type") == "tool_use":
+            names[block["id"]] = block["name"]
+        elif block.get("type") == "tool_result":
+            text = block.get("content")
+            size = len(text) if isinstance(text, str) else len(json.dumps(text))
+            chars[names.get(block["tool_use_id"], "?")] += size
+
+print(dict(usage))
+print(dict(chars))</code></pre>
+
+<p>tokenreach に入っている架空の見本 <code>examples/sample.jsonl</code> で走らせた結果です。</p>
+
+<pre><code>{'input_tokens': 164, 'output_tokens': 16435, 'cache_read_input_tokens': 2618632, 'cache_creation_input_tokens': 85672}
+{'Bash': 36860, 'Read': 35948, 'Grep': 3572, 'Edit': 228}</code></pre>
+
+<p>手作業では分からないこともあります。</p>
+
+<ul>
+  <li>価格の重み。トークン数に上の倍率を掛けないと、費用としては比べられません。</li>
+  <li>繰り返し。このスクリプトは結果を 1 回ずつしか数えません。</li>
+  <li>固定の部分。システムプロンプト、ツールの定義、添付、画像は文字としてログに残りません。</li>
+  <li>形式。ログの形式は公式に公開されていません。版が変われば項目名も変わり得ます。</li>
+</ul>
+
+<h2>第三者の測定は「よそでの 1 回」です</h2>
+
+<p>作者の主張と第三者の測定は分けて読みます。以下は tokenreach の同梱リストにある数字だけです。</p>
+
+<ul>
+  <li>RTK（シェル出力を縮める）: 作者の主張は「60-90%」（README）。第三者の測定は、Bash の多い作業 1 件で 0%。</li>
+  <li>Caveman（答えを短くする）: 第三者の測定は、作業 1 件で 38% 減（ultra モード）。</li>
+  <li>claude-token-efficient（ルール集）: 第三者の測定は、作業 1 件で総トークン 40% 減（284,473 から 171,657）。費用は $0.2666 から $0.1886 で約 29% 減。</li>
+</ul>
+
+<p>3 件とも同じページの、それぞれ 1 回の測定です（<a href="https://computingforgeeks.com/reduce-claude-code-token-usage-tools/">https://computingforgeeks.com/reduce-claude-code-token-usage-tools/</a> ）。結果のばらつきが大きいことは分かります。自分の結果は分かりません。自分の割合に掛け算しないでください。</p>
+
+<h2>tokenreach で測る</h2>
+
+<p>ここまでの手順をまとめて行う無料のコマンドラインの道具が tokenreach です（MIT ライセンス）。価格の倍率を掛け、ツールの結果を後の呼び出しの回数分だけ数え、届く範囲を道具の種類ごとに出します。</p>
+
+<pre><code>uvx tokenreach report</code></pre>
+
+<p>Python 3.11 以降で動き、ほかに入れる物はありません。既定では <code>~/.claude/projects</code> の直近 30 日分を読みます。下は、見本に対して <code>python -m tokenreach report --path examples/sample.jsonl</code> を実際に走らせた出力です。出力は英語です。</p>
+
+<pre><code>tokenreach: the part of your Claude Code usage each kind of token-saving tool reaches
+
+Read: 1 log file; records 2026-11-20 to 2026-11-20; 41 API calls.
+Skipped: 0 unreadable lines, 0 unreadable files.
+
+Where the cost goes (token counts weighted by official price ratios; no dollar amounts)
+  Claude Code keeps the conversation so far in a cache; writing it there and reading it back are both billed.
+  Model output                       about 16%
+  Writing context into the cache     about 33%
+  Reading cached context again       about 51%
+  New input not from the cache       about 0.0%
+
+What each kind of tool reaches (estimates)
+  A tool result stays in the conversation and is sent again on every later call. Shares count those repeats.
+  Share of cost: the column to compare tools by.
+  Share of prompt: share of everything sent to the model on each call (new input plus cache).
+  Kind of tool                 Part it reaches                          Share of cost   Share of prompt
+  output shorteners            model output                             about 16%       -
+  shell-output compressors     shell output                             about 11%       about 13%
+  file-read reducers           Read tool results                        about 12%       about 14%
+  tool-result reducers         all tool results                         about 24%       about 29%
+  fixed-prompt reducers        system prompt, tool definitions, other   about 58%       about 69%
+                               (remainder, not measured directly)
+
+Notes
+  - Shares estimate the part each kind of tool reaches directly, not savings; side effects move results.
+  - Too few suitable records to measure characters per token; a default rate was used for ASCII text.
+  - Few records or a poor fit between characters and tokens: treat the prompt shares as rough.
+
+Known tools (claims and third-party measurements) and all details: add --full</code></pre>
+
+<p>これは架空の会話です。自分のログでは別の数字になります。<code>--full</code> を付けると、モデル別の費用、道具ごとの結果の量、知られた道具の主張と測定が加わります。</p>
+
+<p>出来ないことも書いておきます。</p>
+
+<ul>
+  <li>節約量は測りません。出すのは届く範囲の推定です。プロンプトの割合は、文字数をトークン数に換算した値です。</li>
+  <li>固定の部分は残りから出した値です。ほかの誤差がここに集まります。</li>
+  <li>一部の削り込みはログに残らないので、送り直しを多めに数えることがあります。</li>
+  <li>公開されていないログの形式に頼っています。読めない行は飛ばして数えます。</li>
+</ul>
+
+<p>通信はしません。出力にメッセージの本文、コマンドの引数、ファイルのパスは出ません。</p>
+
+<h2>ccusage との違い</h2>
+
+<p><a href="https://github.com/ccusage/ccusage">ccusage</a> は、トークンの合計と費用を日・月・会話・課金の区切りごとに出します。「いつ、どれだけ使ったか」が分かります。tokenreach が答えるのは「どの部分に、どの種類の道具が届くか」です。代わりではないので、並べて使えます。</p>
+
+<p>20 個の道具の主張と測定をまとめた長い一覧のファイルが、別に有料（2 USD、1 年の更新付きは 5 USD）で出ています。自分のログの数字は、無料の道具だけで全部出ます。</p>
+
+<h2>AI に頼むときの文</h2>
+
+<p>Claude Code など、手元でコマンドを動かせる AI にそのまま貼れます。</p>
+
+<pre><code>私の Claude Code のログで `uvx tokenreach report --full` を実行してください。
+どの部分がいちばん大きいか、そこに届くのはどの種類の節約ツールか、
+その割合が「減る量」ではなく「届く範囲」である理由を、短い日本語で説明してください。
+特定のツールは勧めないでください。</code></pre>
+
+<p>出典:</p>
+
+<ul>
+  <li>価格の倍率: <a href="https://platform.claude.com/docs/en/about-claude/pricing">https://platform.claude.com/docs/en/about-claude/pricing</a></li>
+  <li>第三者の測定: <a href="https://computingforgeeks.com/reduce-claude-code-token-usage-tools/">https://computingforgeeks.com/reduce-claude-code-token-usage-tools/</a></li>
+  <li>RTK: <a href="https://github.com/rtk-ai/rtk">https://github.com/rtk-ai/rtk</a></li>
+  <li>Caveman: <a href="https://github.com/JuliusBrussee/caveman">https://github.com/JuliusBrussee/caveman</a></li>
+  <li>claude-token-efficient: <a href="https://github.com/drona23/claude-token-efficient">https://github.com/drona23/claude-token-efficient</a></li>
+  <li>ccusage: <a href="https://github.com/ccusage/ccusage">https://github.com/ccusage/ccusage</a></li>
+  <li>tokenreach: <a href="https://github.com/fognoc/tokenreach">https://github.com/fognoc/tokenreach</a> / <a href="https://tokenreach.fognoc.com/">https://tokenreach.fognoc.com/</a></li>
+</ul>
+
+<footer>
+<p>このページはほかのサイトから何も読み込まず、利用状況の追跡もしません。</p>
+<p><a href="../privacy.html">プライバシーポリシー（英語）</a> · <a href="../terms.html">利用規約（英語）</a> · 問い合わせ: <a href="mailto:hello@fognoc.com">hello@fognoc.com</a></p>
+<p>公開: fognoc</p>
+</footer>
+</body>
+</html>

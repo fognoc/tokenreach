@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Before you install a Claude Code token-saving tool, measure where your tokens go</title>
+<meta name="description" content="Claude Code token usage analyzer: how to read your session logs (jsonl), by hand or with tokenreach, and see where your tokens go: the share of Bash output, file reads and model output, so you can tell whether a shell-output compressor (RTK) or an output shortener (caveman) reaches enough of your usage to be worth installing.">
+<link rel="canonical" href="https://tokenreach.fognoc.com/measure-before-token-saver.html">
+<link rel="alternate" hreflang="en" href="https://tokenreach.fognoc.com/measure-before-token-saver.html">
+<link rel="alternate" hreflang="ja" href="https://tokenreach.fognoc.com/ja/measure-before-token-saver.html">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfaf7;
+    --fg: #1d1c1a;
+    --accent: #8a3a10;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171614;
+      --fg: #e7e4dd;
+      --accent: #e3a66c;
+    }
+  }
+  html { background: var(--bg); color: var(--fg); }
+  body {
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    max-width: 68ch;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  h1 { font-size: 1.6rem; line-height: 1.3; margin: 0 0 0.5rem; }
+  h2 { font-size: 1.2rem; line-height: 1.4; margin: 2.5rem 0 0.5rem; }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, "Liberation Mono", monospace; }
+  code { font-size: 0.92em; overflow-wrap: anywhere; }
+  pre {
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--fg);
+    border-bottom: 1px solid var(--fg);
+    margin: 1rem 0;
+  }
+  pre code { font-size: inherit; overflow-wrap: normal; white-space: pre; }
+  ul { padding-left: 1.25rem; }
+  li { margin: 0.25rem 0; }
+  em, i { font-style: normal; }
+  .buy { font-weight: 600; }
+  blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 2px solid var(--fg); }
+  footer { margin-top: 3rem; }
+</style>
+</head>
+<body>
+
+<p><a href="./">tokenreach</a> · English · <a href="ja/measure-before-token-saver.html" hreflang="ja" lang="ja">日本語</a></p>
+
+<h1>Before you install a Claude Code token-saving tool, measure where your tokens go</h1>
+
+<blockquote><p>A token-saving tool can only change the part of your usage it touches. Measure that part in your own Claude Code logs before you pick one.</p></blockquote>
+
+<p>There are now many tools that promise to cut Claude Code token use. Some shorten the model's answers. Some compress shell output. Some reduce file reads, or trim tool results, or shrink the fixed prompt. Their READMEs often quote large numbers, such as "60-90%".</p>
+
+<p>If you watch your bill or keep hitting usage limits, two questions come up quickly:</p>
+
+<ul>
+  <li>Which of these tools would help me at all?</li>
+  <li>Does "90% less" mean 90% less of my usage, or 90% less of something smaller?</li>
+</ul>
+
+<p>This article shows how to answer both from your own logs. The short version: each tool works on one part of what you send and receive. How big that part is depends on how you work. Measure it first.</p>
+
+<h2>Reach is not savings</h2>
+
+<p>Call the part a tool works on its <strong>reach</strong>. A shell-output compressor reaches shell output. An answer shortener reaches model output. Nothing else is touched directly.</p>
+
+<p>A tool's percentage is often a reduction of its own part, not of your whole usage. Read the claim closely: "90% less shell output" and "90% lower cost" are very different statements.</p>
+
+<p>A made-up example. Say shell output is 10% of your cost, and a tool removes half of that shell output. The direct effect is about 5% of your cost, not 50%. If shell output is 40% of your cost, the same tool reaches much more.</p>
+
+<p>Reach is the part a tool works on directly. It is not the saving itself. Side effects can move the real result either way. A tool can add instructions to every call. It can change how many calls the model makes. Shorter output early in a session is also re-read less later. So reach tells you where a tool <em>could</em> matter. It does not tell you how much it <em>will</em> save.</p>
+
+<h2>Why tool results weigh more than they look</h2>
+
+<p>Claude Code sends the conversation so far with every API call. A tool result, such as the output of <code>pytest</code> or the contents of a file the model read, stays in that conversation. It is sent again on every later call until the conversation ends or is compacted.</p>
+
+<p>Most of that resend is served from the prompt cache. Cache reads are cheap per token: 0.1x the base input price on most models, and lower on some newer ones, according to Anthropic's pricing page. Writing into the cache costs more: 1.25x for the 5-minute cache and 2x for the 1-hour cache. Output costs 5x input. Over a long session, the cache lines can still add up to most of the cost, because the same tokens are counted again and again.</p>
+
+<p>So a 3,000-character test log is not one cost. It is a small cost repeated on every later call in that session.</p>
+
+<h2>Check it by hand first</h2>
+
+<p>You do not need any tool to see the raw numbers. Claude Code writes one JSONL file per session under <code>~/.claude/projects/&lt;project folder&gt;/</code>. Each line is one JSON record. Two kinds of lines matter here.</p>
+
+<p><strong>Assistant lines</strong> carry <code>message.usage</code>:</p>
+
+<ul>
+  <li><code>input_tokens</code>: new input not from the cache</li>
+  <li><code>cache_creation_input_tokens</code>: input written into the cache</li>
+  <li><code>cache_read_input_tokens</code>: input read back from the cache</li>
+  <li><code>output_tokens</code>: the model's output</li>
+</ul>
+
+<p>The same lines list <code>tool_use</code> blocks in <code>message.content</code>, each with an <code>id</code> and a <code>name</code> such as <code>Bash</code> or <code>Read</code>.</p>
+
+<p><strong>User lines</strong> that follow carry <code>tool_result</code> blocks. Each has a <code>tool_use_id</code> that points back to the call, and a <code>content</code> field with the output text.</p>
+
+<p>This short Python script adds up both. One reply can be written on several lines with the same <code>message.id</code>, so it counts each id once.</p>
+
+<pre><code>import json, sys
+from collections import Counter
+
+usage = Counter()
+names = {}           # tool_use id -&gt; tool name
+chars = Counter()    # tool name -&gt; characters of tool results
+seen = set()         # one reply can be written on several lines
+for line in open(sys.argv[1], encoding="utf-8"):
+    msg = json.loads(line).get("message") or {}
+    if msg.get("usage") and msg.get("id") not in seen:
+        seen.add(msg.get("id"))
+        for k, v in msg["usage"].items():
+            if isinstance(v, int):
+                usage[k] += v
+    content = msg.get("content")
+    if not isinstance(content, list):
+        continue
+    for block in content:
+        if block.get("type") == "tool_use":
+            names[block["id"]] = block["name"]
+        elif block.get("type") == "tool_result":
+            text = block.get("content")
+            size = len(text) if isinstance(text, str) else len(json.dumps(text))
+            chars[names.get(block["tool_use_id"], "?")] += size
+
+print(dict(usage))
+print(dict(chars))</code></pre>
+
+<p>On the small made-up session that ships with tokenreach (<code>examples/sample.jsonl</code>), it prints:</p>
+
+<pre><code>{'input_tokens': 164, 'output_tokens': 16435, 'cache_read_input_tokens': 2618632, 'cache_creation_input_tokens': 85672}
+{'Bash': 36860, 'Read': 35948, 'Grep': 3572, 'Edit': 228}</code></pre>
+
+<p>Even this tells you something. In that session, <code>Bash</code> and <code>Read</code> results are about the same size, and cache reads dwarf everything else in raw tokens.</p>
+
+<p>What the hand check does not give you:</p>
+
+<ul>
+  <li><strong>Cost weights.</strong> Raw token counts must be multiplied by the price ratios above before you compare them.</li>
+  <li><strong>Repeats.</strong> The script counts each tool result once. Its real weight depends on how many later calls carried it.</li>
+  <li><strong>The fixed part.</strong> The system prompt, tool definitions, attachments and images are not in the logs as text. You can only see them as what is left over.</li>
+  <li><strong>A stable format.</strong> The log format is not documented by Anthropic. Field names can change between versions.</li>
+</ul>
+
+<h2>What third parties have measured</h2>
+
+<p>Claims and measurements are different things. The list below uses only what tokenreach's bundled tools list records, with sources.</p>
+
+<ul>
+  <li><strong>RTK</strong> (shell-output compressor). Author's claim: 60-90% (README). Third-party measurement: 0% on a bash-heavy task, one task.</li>
+  <li><strong>Caveman</strong> (output shortener). Third-party measurement: 38% fewer tokens on one task, ultra mode.</li>
+  <li><strong>claude-token-efficient</strong> (rule pack). Third-party measurement: -40% total tokens on one task (171,657 vs 284,473); cost from $0.2666 to $0.1886, about -29%.</li>
+</ul>
+
+<p>All three measurements come from the same page, one task each: <a href="https://computingforgeeks.com/reduce-claude-code-token-usage-tools/">https://computingforgeeks.com/reduce-claude-code-token-usage-tools/</a>. They come from someone else's workload. They tell you that results vary a lot. They do not tell you what you will get. Do not multiply them by your own shares.</p>
+
+<h2>Doing it with tokenreach</h2>
+
+<p>tokenreach is a free command line tool (MIT license) that does the steps above for you. It reads your local logs, applies the official price ratios, counts each tool result once for every later call that carried it, and groups the result by the kind of tool that reaches each part.</p>
+
+<pre><code>uvx tokenreach report</code></pre>
+
+<p>It needs Python 3.11 or later and has no dependencies. By default it reads <code>~/.claude/projects</code>, files from the last 30 days. This is the real output on the made-up sample, run from a clone with <code>python -m tokenreach report --path examples/sample.jsonl</code>:</p>
+
+<pre><code>tokenreach: the part of your Claude Code usage each kind of token-saving tool reaches
+
+Read: 1 log file; records 2026-11-20 to 2026-11-20; 41 API calls.
+Skipped: 0 unreadable lines, 0 unreadable files.
+
+Where the cost goes (token counts weighted by official price ratios; no dollar amounts)
+  Claude Code keeps the conversation so far in a cache; writing it there and reading it back are both billed.
+  Model output                       about 16%
+  Writing context into the cache     about 33%
+  Reading cached context again       about 51%
+  New input not from the cache       about 0.0%
+
+What each kind of tool reaches (estimates)
+  A tool result stays in the conversation and is sent again on every later call. Shares count those repeats.
+  Share of cost: the column to compare tools by.
+  Share of prompt: share of everything sent to the model on each call (new input plus cache).
+  Kind of tool                 Part it reaches                          Share of cost   Share of prompt
+  output shorteners            model output                             about 16%       -
+  shell-output compressors     shell output                             about 11%       about 13%
+  file-read reducers           Read tool results                        about 12%       about 14%
+  tool-result reducers         all tool results                         about 24%       about 29%
+  fixed-prompt reducers        system prompt, tool definitions, other   about 58%       about 69%
+                               (remainder, not measured directly)
+
+Notes
+  - Shares estimate the part each kind of tool reaches directly, not savings; side effects move results.
+  - Too few suitable records to measure characters per token; a default rate was used for ASCII text.
+  - Few records or a poor fit between characters and tokens: treat the prompt shares as rough.
+
+Known tools (claims and third-party measurements) and all details: add --full</code></pre>
+
+<p>These are not real usage numbers. Your own logs will give different ones. <code>--full</code> adds token totals, cost by model, tool-result volume per tool and per shell command family, and the known tools with their claims and measurements next to your share.</p>
+
+<p>What it does not do:</p>
+
+<ul>
+  <li>It does not measure savings. Every share is reach, an estimate.</li>
+  <li>Prompt shares are estimates. Characters are converted to tokens with a rate measured from your logs when possible, otherwise with a default, and the report says which.</li>
+  <li>The fixed-prompt share is a remainder. Errors in the other estimates end up there.</li>
+  <li>Some context trimming is not recorded in the logs, so re-reads can be counted too high.</li>
+  <li>It relies on an undocumented log format. Lines it cannot read are skipped and counted.</li>
+  <li>It does not say whether a tool is good.</li>
+</ul>
+
+<p>It has no network access, and its output shows no message text, command arguments or file paths.</p>
+
+<h2>How it differs from ccusage</h2>
+
+<p><a href="https://github.com/ccusage/ccusage">ccusage</a> reports token totals and cost by day, month, session and billing block. That answers "how much did I use, and when?" tokenreach answers a different question: "which part of my usage would each kind of tool touch?" It does not replace ccusage. The two can be used side by side.</p>
+
+<p>A longer tools list (20 tools, with claims and sourced measurements) is sold separately as one data file for 2 USD, or 5 USD with a year of updates. You do not need it: the free tool gives every number about your own logs.</p>
+
+<h2>Ask your AI assistant</h2>
+
+<p>Paste this into Claude Code, or any assistant that can run commands on your machine:</p>
+
+<pre><code>Run `uvx tokenreach report --full` on my Claude Code logs. Then tell me, in plain words,
+which part of my usage is largest, which kind of token-saving tool reaches it, and why
+those shares are reach and not savings. Do not recommend a specific tool.</code></pre>
+
+<p>Sources:</p>
+
+<ul>
+  <li>Pricing ratios: <a href="https://platform.claude.com/docs/en/about-claude/pricing">https://platform.claude.com/docs/en/about-claude/pricing</a></li>
+  <li>Third-party measurements: <a href="https://computingforgeeks.com/reduce-claude-code-token-usage-tools/">https://computingforgeeks.com/reduce-claude-code-token-usage-tools/</a></li>
+  <li>RTK: <a href="https://github.com/rtk-ai/rtk">https://github.com/rtk-ai/rtk</a></li>
+  <li>Caveman: <a href="https://github.com/JuliusBrussee/caveman">https://github.com/JuliusBrussee/caveman</a></li>
+  <li>claude-token-efficient: <a href="https://github.com/drona23/claude-token-efficient">https://github.com/drona23/claude-token-efficient</a></li>
+  <li>ccusage: <a href="https://github.com/ccusage/ccusage">https://github.com/ccusage/ccusage</a></li>
+  <li>tokenreach: <a href="https://github.com/fognoc/tokenreach">https://github.com/fognoc/tokenreach</a> and <a href="https://tokenreach.fognoc.com/">https://tokenreach.fognoc.com/</a></li>
+</ul>
+
+<footer>
+<p>This page loads nothing from other sites and has no tracking.</p>
+<p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a> · Support: <a href="mailto:hello@fognoc.com">hello@fognoc.com</a></p>
+<p>Published by fognoc.</p>
+</footer>
+</body>
+</html>
