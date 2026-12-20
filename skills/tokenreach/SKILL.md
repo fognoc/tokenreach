@@ -14,10 +14,12 @@ description: Claude Code token usage analyzer. Reads the user's local Claude Cod
 ## Run
 
 ```
-uvx --from git+https://github.com/fognoc/tokenreach tokenreach report           # summary of the last 30 days
-uvx --from git+https://github.com/fognoc/tokenreach tokenreach report --full    # every breakdown, known tools
-uvx --from git+https://github.com/fognoc/tokenreach tokenreach report --json    # numbers for further work
+uvx tokenreach report           # summary of the last 30 days
+uvx tokenreach report --full    # every breakdown, known tools
+uvx tokenreach report --json    # numbers for further work
 ```
+
+(Or directly from GitHub: `uvx --from git+https://github.com/fognoc/tokenreach tokenreach report`)
 
 ## How to report the results
 
